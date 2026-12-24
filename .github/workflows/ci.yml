@@ -17,4 +17,5 @@ jobs:
       - run: uv run --frozen ruff check
       - run: uv run --frozen ruff format --check
       - run: uv run --frozen pytest
+      - run: uv run --frozen python -m eval.report --check
       - run: uv build
