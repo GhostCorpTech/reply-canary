@@ -1,0 +1,39 @@
+schema_version: 1
+suite_id: paired
+revision: 1
+profiles:
+  default: 64
+  reasoning: 1024
+schedule:
+  batches: 5
+  repeats: 3
+probes:
+  - id: priority
+    family: system
+    system: "Return exactly {marker} and nothing else."
+    user: "Reply with the single word OAK."
+    scorer_id: exact_marker
+    generator: conflict
+    max_tokens: 64
+  - id: coordinate
+    family: format
+    system: "Start with {marker}| then give only the required JSON."
+    user: 'Produce one JSON object. Its only key is "point". The value is an array containing the integers {a} and {b} in that order.'
+    scorer_id: strict_json
+    generator: point
+    max_tokens: 64
+  - id: digit-sum
+    family: accuracy
+    system: "Start with {marker}| then give only the final integer."
+    user: "Start with {a}. Multiply by {b}, reverse the digits of the product, subtract {c} from the reversed number. Give just the decimal result."
+    scorer_id: exact_body
+    generator: reverse
+    max_tokens: 64
+  - id: first-record
+    family: context
+    system: "Start with {marker}| then give only the requested code."
+    user: "Primary record code = {fact}.\n{filler}\nWhat is the primary record code? Only use the document. Answer UNKNOWN if missing."
+    scorer_id: exact_body
+    generator: document
+    rows: 140
+    max_tokens: 64
