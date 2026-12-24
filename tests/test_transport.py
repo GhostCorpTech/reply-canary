@@ -37,6 +37,16 @@ def test_reserve_and_settle():
         m.reserve({(2, "A"): G.reserve})
 
 
+def test_missing_cache_keeps_upper_usage_without_inventing_a_price():
+    m = Meter(G.reserve)
+    m.reserve({(1, "A"): G.reserve})
+    m.start((1, "A"))
+    usage = Usage(prompt=78, completion=22)
+    m.finish((1, "A"), G, usage, 23)
+    m.close()
+    assert m.held == G.upper(usage) and m.summary()["total_usd"] is None
+
+
 def test_invalid_response_separate_from_provider_errors():
     assert parse({"choices": []}).error == "envelope"
     for reason in ["length", "content_filter"]:
