@@ -170,6 +170,8 @@ class Run:
             raise Halt("unsafe_output_limit")
         self.meter.reserve(reserves)
         if self.recorder:
+            if hasattr(self.recorder, "prices"):
+                self.recorder.prices.update({k: r.endpoint.tariff for k, (_, r) in routes.items()})
             self.recorder.reserve(reserves)
         pending = []
         gate = asyncio.Semaphore(12)

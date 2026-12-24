@@ -196,7 +196,7 @@ class Fixture:
 
     async def request(self, probe: Probe, draft: Draft) -> Answer:
         text = probe.expected
-        if self.scenario == "system-drop" or not draft.system:
+        if self.scenario == "system-drop" or not draft.system or draft.system != probe.system:
             text = probe.answer or "OAK"
         if self.scenario == "outage":
             return Answer(error="upstream")
