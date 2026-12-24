@@ -1,0 +1,79 @@
+import asyncio
+
+import httpx
+import pytest
+from pydantic import SecretStr
+
+from reply_canary.billing import G, Halt, Meter, Usage, money
+from reply_canary.probes import load_suite, schedule
+from reply_canary.transport import Draft, Endpoint, Profile, parse
+
+
+def test_money_and_partial_cache():
+    assert money("0.01") == 10_000_000
+    for s in ["-1", "nan", "0.00000000001", "inf", "0"]:
+        with pytest.raises(ValueError):
+            money(s)
+    assert G.bill(Usage(prompt=100, completion=2, cached=50)) == 2780
+    assert G.bill(Usage(prompt=100, completion=2)) is None
+    with pytest.raises(ValueError):
+        Usage(prompt=1, completion=2, cached=2)
+
+
+def test_reserve_and_settle():
+    k = (1, "A")
+    m = Meter(G.reserve)
+    with pytest.raises(Halt):
+        m.reserve({k: G.reserve, (1, "B"): G.reserve})
+    m.reserve({k: G.reserve})
+    m.start(k)
+    with pytest.raises(Halt):
+        m.start(k)
+    m.finish(k, G, None, 30)
+    assert m.summary()["total_usd"] is None and m.held == G.reserve
+    m.close()
+    assert m.unknown == 1
+    with pytest.raises(Halt):
+        m.reserve({(2, "A"): G.reserve})
+
+
+def test_invalid_response_separate_from_provider_errors():
+    assert parse({"choices": []}).error == "envelope"
+    for reason in ["length", "content_filter"]:
+        assert parse({"choices": [{"message": {"content": "yes"}, "finish_reason": reason}]}).error
+    assert (
+        parse({"choices": [{"message": {"content": "no"}, "finish_reason": "stop"}]}).usage is None
+    )
+
+
+async def test_real_chat_contract_over_loopback():
+    calls = []
+
+    async def handler(reader, writer):
+        try:
+            head = await reader.readuntil(b"\r\n\r\n")
+            n = int(
+                next(
+                    line.split(b":")[1]
+                    for line in head.lower().splitlines()
+                    if line.startswith(b"content-length:")
+                )
+            )
+            calls.append((head, await reader.readexactly(n)))
+            writer.write(
+                b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 9\r\nConnection: close\r\n\r\nsensitive"
+            )
+            await writer.drain()
+        finally:
+            writer.close()
+
+    server = await asyncio.start_server(handler, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    p = Profile(f"http://127.0.0.1:{port}/v1", SecretStr("private-value"), "profile", G)
+    assert "private-value" not in repr(p)
+    async with server, httpx.AsyncClient(trust_env=False) as client:
+        probe = schedule(load_suite(), 82)[0][0]
+        resp = await Endpoint(client, p).request(probe, Draft.original(probe))
+    assert len(calls) == 1 and b"POST /v1/chat/completions" in calls[0][0]
+    assert b"private-value" in calls[0][0] and b"system" in calls[0][1]
+    assert resp.error == "auth" and "sensitive" not in repr(resp)
