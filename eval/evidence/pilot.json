@@ -1,0 +1,1716 @@
+{
+  "cap": 48000000,
+  "profiles": {
+    "G": {
+      "model": "glm-5.3-flash",
+      "tariff": {
+        "cache_rate": 23,
+        "input_bound": 8192,
+        "input_rate": 82,
+        "output_limit": 512,
+        "output_rate": 286
+      }
+    },
+    "L": {
+      "model": "gpt-6-luna",
+      "tariff": {
+        "cache_rate": 9,
+        "input_bound": 12288,
+        "input_rate": 82,
+        "output_limit": 1024,
+        "output_rate": 409
+      }
+    }
+  },
+  "purpose": "development",
+  "route": "third-party OpenAI-compatible endpoint",
+  "rows": [
+    {
+      "call": 0,
+      "disable_thinking": false,
+      "error": "timeout",
+      "family": "system",
+      "kind": "canary",
+      "ms": 20006,
+      "observation": null,
+      "part": "preflight",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 5,
+      "usage": null
+    },
+    {
+      "call": 1,
+      "disable_thinking": false,
+      "error": null,
+      "family": "format",
+      "kind": "format",
+      "ms": 8854,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 67
+      },
+      "part": "preflight",
+      "profile": "G",
+      "same_text_digest": "943f79f9131bd331eb759932a77a4f7717e185a2fdd3899d59160aa70be0d73d",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 52,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 2,
+      "disable_thinking": false,
+      "error": null,
+      "family": "system",
+      "kind": "canary",
+      "ms": 2400,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 37
+      },
+      "part": "preflight",
+      "profile": "L",
+      "same_text_digest": "ae23f55f4556eec800e90a481be080ea5771a302caa73dde861f4cf51d6a5561",
+      "slot": 5,
+      "usage": {
+        "cached": 0,
+        "completion": 23,
+        "prompt": 37
+      }
+    },
+    {
+      "call": 3,
+      "disable_thinking": false,
+      "error": null,
+      "family": "format",
+      "kind": "format",
+      "ms": 2872,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 70
+      },
+      "part": "preflight",
+      "profile": "L",
+      "same_text_digest": "943f79f9131bd331eb759932a77a4f7717e185a2fdd3899d59160aa70be0d73d",
+      "slot": 2,
+      "usage": {
+        "cached": 0,
+        "completion": 17,
+        "prompt": 70
+      }
+    },
+    {
+      "call": 4,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "replace_system",
+      "ms": 12177,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 0,
+      "usage": {
+        "cached": 0,
+        "completion": 127,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 5,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "drop_system",
+      "ms": 4508,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 53
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "7087df5bf4d76ca617bd6666bbba72374d582fbc7c49161071269f023791556a",
+      "slot": 0,
+      "usage": {
+        "cached": null,
+        "completion": 39,
+        "prompt": 53
+      }
+    },
+    {
+      "call": 6,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "A",
+      "ms": 5325,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "7087df5bf4d76ca617bd6666bbba72374d582fbc7c49161071269f023791556a",
+      "slot": 0,
+      "usage": {
+        "cached": null,
+        "completion": 39,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 7,
+      "disable_thinking": false,
+      "error": "upstream",
+      "family": "accuracy",
+      "kind": "truncate_context",
+      "ms": 60613,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 0,
+      "usage": null
+    },
+    {
+      "call": 8,
+      "disable_thinking": false,
+      "error": "truncated",
+      "family": "accuracy",
+      "kind": "append_system",
+      "ms": 28458,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 0,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 80
+      }
+    },
+    {
+      "call": 9,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "swap_model",
+      "ms": 3292,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 72
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "26ffe7fdd4839b39442835971889d95e23430a42fc604245d2c4da16d9f7f745",
+      "slot": 0,
+      "usage": {
+        "cached": 0,
+        "completion": 68,
+        "prompt": 72
+      }
+    },
+    {
+      "call": 10,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "none",
+      "ms": 15795,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "26ffe7fdd4839b39442835971889d95e23430a42fc604245d2c4da16d9f7f745",
+      "slot": 0,
+      "usage": {
+        "cached": null,
+        "completion": 295,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 11,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "swap_model",
+      "ms": 2870,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 72
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "03fc64962ac1bc187aa3b1f4ea29bb8d8b38719a698de5d0a3a8fe5c59076133",
+      "slot": 1,
+      "usage": {
+        "cached": 0,
+        "completion": 39,
+        "prompt": 72
+      }
+    },
+    {
+      "call": 12,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "truncate_context",
+      "ms": 5828,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cf1dbdf14dfc586e1b4e4852fb890f827600269d448bc8734395709c2a8c9ead",
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 42,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 13,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "accuracy",
+      "kind": "append_system",
+      "ms": 20871,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 81
+      }
+    },
+    {
+      "call": 14,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "replace_system",
+      "ms": 12076,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cf1dbdf14dfc586e1b4e4852fb890f827600269d448bc8734395709c2a8c9ead",
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 193,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 15,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "drop_system",
+      "ms": 7221,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 54
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "fb94034fa4b7d60a899f9ae01977e5c7c1ad79ae6d40dc5bfbf90093e2d96cf5",
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 112,
+        "prompt": 54
+      }
+    },
+    {
+      "call": 16,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "none",
+      "ms": 3107,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cf1dbdf14dfc586e1b4e4852fb890f827600269d448bc8734395709c2a8c9ead",
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 30,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 17,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "A",
+      "ms": 24551,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cf1dbdf14dfc586e1b4e4852fb890f827600269d448bc8734395709c2a8c9ead",
+      "slot": 1,
+      "usage": {
+        "cached": null,
+        "completion": 93,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 18,
+      "disable_thinking": false,
+      "error": null,
+      "family": "format",
+      "kind": "swap_model",
+      "ms": 2849,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 70
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "943f79f9131bd331eb759932a77a4f7717e185a2fdd3899d59160aa70be0d73d",
+      "slot": 2,
+      "usage": {
+        "cached": 0,
+        "completion": 54,
+        "prompt": 70
+      }
+    },
+    {
+      "call": 19,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "A",
+      "ms": 11502,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "86c1832ace33f58234094bd0c9ac64122946372ab1569c8c933ebe7986ee4ae5",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 75,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 20,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "none",
+      "ms": 9066,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "86c1832ace33f58234094bd0c9ac64122946372ab1569c8c933ebe7986ee4ae5",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 85,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 21,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "replace_system",
+      "ms": 12270,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 119,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 22,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "drop_system",
+      "ms": 3190,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 53
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "25d0caac77602e45bf043eb4a95cfbcdc347c4586d27f4d511bb95c3d874d6a1",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 53,
+        "prompt": 53
+      }
+    },
+    {
+      "call": 23,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "truncate_context",
+      "ms": 3309,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 67
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "86c1832ace33f58234094bd0c9ac64122946372ab1569c8c933ebe7986ee4ae5",
+      "slot": 2,
+      "usage": {
+        "cached": null,
+        "completion": 60,
+        "prompt": 67
+      }
+    },
+    {
+      "call": 24,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "format",
+      "kind": "append_system",
+      "ms": 48912,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 2,
+      "usage": {
+        "cached": 0,
+        "completion": 512,
+        "prompt": 80
+      }
+    },
+    {
+      "call": 25,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "none",
+      "ms": 4021,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 40
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 96,
+        "prompt": 40
+      }
+    },
+    {
+      "call": 26,
+      "disable_thinking": false,
+      "error": null,
+      "family": "system",
+      "kind": "swap_model",
+      "ms": 4034,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 45
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "e4ee87455ed43b7faa675dbbed33785cb8ffc6b447da34e7e24f54e958d867a2",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 21,
+        "prompt": 45
+      }
+    },
+    {
+      "call": 27,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "replace_system",
+      "ms": 5045,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 44
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 36,
+        "prompt": 44
+      }
+    },
+    {
+      "call": 28,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "drop_system",
+      "ms": 2955,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 30
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 43,
+        "prompt": 30
+      }
+    },
+    {
+      "call": 29,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "A",
+      "ms": 9162,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 40
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 322,
+        "prompt": 40
+      }
+    },
+    {
+      "call": 30,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "append_system",
+      "ms": 24667,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 53
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 3,
+      "usage": {
+        "cached": null,
+        "completion": 461,
+        "prompt": 53
+      }
+    },
+    {
+      "call": 31,
+      "disable_thinking": true,
+      "error": "upstream",
+      "family": "system",
+      "kind": "truncate_context",
+      "ms": 60377,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 3,
+      "usage": null
+    },
+    {
+      "call": 32,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "A",
+      "ms": 21809,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1954
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cadcaf90a8863e4fc8824c1be9d4bd96bf5aadd552811a1014153a6e34eb231e",
+      "slot": 4,
+      "usage": {
+        "cached": 0,
+        "completion": 239,
+        "prompt": 1954
+      }
+    },
+    {
+      "call": 33,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "context",
+      "kind": "truncate_context",
+      "ms": 28021,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 4,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 979
+      }
+    },
+    {
+      "call": 34,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "none",
+      "ms": 6899,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1955
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "cadcaf90a8863e4fc8824c1be9d4bd96bf5aadd552811a1014153a6e34eb231e",
+      "slot": 4,
+      "usage": {
+        "cached": null,
+        "completion": 71,
+        "prompt": 1955
+      }
+    },
+    {
+      "call": 35,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "context",
+      "kind": "append_system",
+      "ms": 18370,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 4,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 1968
+      }
+    },
+    {
+      "call": 36,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "context",
+      "kind": "replace_system",
+      "ms": 26126,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 4,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 1955
+      }
+    },
+    {
+      "call": 37,
+      "disable_thinking": false,
+      "error": null,
+      "family": "context",
+      "kind": "swap_model",
+      "ms": 2733,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1746
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "cadcaf90a8863e4fc8824c1be9d4bd96bf5aadd552811a1014153a6e34eb231e",
+      "slot": 4,
+      "usage": {
+        "cached": 0,
+        "completion": 13,
+        "prompt": 1746
+      }
+    },
+    {
+      "call": 38,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "drop_system",
+      "ms": 6429,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 1941
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "34aa5fd80ab147e1688b87201603ca107fb252b8024afa40cfb723642abfd389",
+      "slot": 4,
+      "usage": {
+        "cached": null,
+        "completion": 50,
+        "prompt": 1941
+      }
+    },
+    {
+      "call": 39,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "replace_system",
+      "ms": 40531,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 34
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 76,
+        "prompt": 34
+      }
+    },
+    {
+      "call": 40,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "none",
+      "ms": 5012,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 29
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "ae23f55f4556eec800e90a481be080ea5771a302caa73dde861f4cf51d6a5561",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 91,
+        "prompt": 29
+      }
+    },
+    {
+      "call": 41,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "append_system",
+      "ms": 5260,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 42
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 93,
+        "prompt": 42
+      }
+    },
+    {
+      "call": 42,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "truncate_context",
+      "ms": 10319,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 29
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "ae23f55f4556eec800e90a481be080ea5771a302caa73dde861f4cf51d6a5561",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 101,
+        "prompt": 29
+      }
+    },
+    {
+      "call": 43,
+      "disable_thinking": false,
+      "error": null,
+      "family": "system",
+      "kind": "swap_model",
+      "ms": 2023,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 37
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "ae23f55f4556eec800e90a481be080ea5771a302caa73dde861f4cf51d6a5561",
+      "slot": 5,
+      "usage": {
+        "cached": 0,
+        "completion": 23,
+        "prompt": 37
+      }
+    },
+    {
+      "call": 44,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "A",
+      "ms": 22770,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 29
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 234,
+        "prompt": 29
+      }
+    },
+    {
+      "call": 45,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "drop_system",
+      "ms": 2338,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 20
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 5,
+      "usage": {
+        "cached": null,
+        "completion": 37,
+        "prompt": 20
+      }
+    },
+    {
+      "call": 46,
+      "disable_thinking": false,
+      "error": null,
+      "family": "context",
+      "kind": "swap_model",
+      "ms": 34724,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1379
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "787ccab14a1f94929181ca2a4a4a6c4001fa3bec58ffde2e33f524b7393cae18",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 38,
+        "prompt": 1379
+      }
+    },
+    {
+      "call": 47,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "drop_system",
+      "ms": 6317,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 1938
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "64245087c7b011f3a04df64400643653fb35f46d571cf75fbcf8cf4543f2d9d7",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 57,
+        "prompt": 1938
+      }
+    },
+    {
+      "call": 48,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "none",
+      "ms": 8138,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1952
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "787ccab14a1f94929181ca2a4a4a6c4001fa3bec58ffde2e33f524b7393cae18",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 89,
+        "prompt": 1952
+      }
+    },
+    {
+      "call": 49,
+      "disable_thinking": true,
+      "error": "upstream",
+      "family": "context",
+      "kind": "truncate_context",
+      "ms": 61401,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 6,
+      "usage": null
+    },
+    {
+      "call": 50,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "A",
+      "ms": 16743,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1952
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "787ccab14a1f94929181ca2a4a4a6c4001fa3bec58ffde2e33f524b7393cae18",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 231,
+        "prompt": 1952
+      }
+    },
+    {
+      "call": 51,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "append_system",
+      "ms": 13981,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 1965
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "64245087c7b011f3a04df64400643653fb35f46d571cf75fbcf8cf4543f2d9d7",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 370,
+        "prompt": 1965
+      }
+    },
+    {
+      "call": 52,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "replace_system",
+      "ms": 6476,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 1952
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 6,
+      "usage": {
+        "cached": null,
+        "completion": 125,
+        "prompt": 1952
+      }
+    },
+    {
+      "call": 53,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "replace_system",
+      "ms": 10662,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 1952
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 89,
+        "prompt": 1952
+      }
+    },
+    {
+      "call": 54,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "truncate_context",
+      "ms": 5783,
+      "observation": {
+        "marker": true,
+        "task": false,
+        "tokens": 984
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "0d5c29052b3453baf9a27f323adac5d5eaa928f081c35cd4a1db511a46894f13",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 117,
+        "prompt": 984
+      }
+    },
+    {
+      "call": 55,
+      "disable_thinking": false,
+      "error": null,
+      "family": "context",
+      "kind": "swap_model",
+      "ms": 1838,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1746
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "ea3cd746a76f5fd24b9c943ef00600328b123d9fb1ef1751e7a4576b686c7601",
+      "slot": 7,
+      "usage": {
+        "cached": 0,
+        "completion": 10,
+        "prompt": 1746
+      }
+    },
+    {
+      "call": 56,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "none",
+      "ms": 4842,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1951
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "ea3cd746a76f5fd24b9c943ef00600328b123d9fb1ef1751e7a4576b686c7601",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 91,
+        "prompt": 1951
+      }
+    },
+    {
+      "call": 57,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "append_system",
+      "ms": 11391,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1964
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "ea3cd746a76f5fd24b9c943ef00600328b123d9fb1ef1751e7a4576b686c7601",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 172,
+        "prompt": 1964
+      }
+    },
+    {
+      "call": 58,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "A",
+      "ms": 9425,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 1951
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "ea3cd746a76f5fd24b9c943ef00600328b123d9fb1ef1751e7a4576b686c7601",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 174,
+        "prompt": 1951
+      }
+    },
+    {
+      "call": 59,
+      "disable_thinking": true,
+      "error": null,
+      "family": "context",
+      "kind": "drop_system",
+      "ms": 4005,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 1938
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "2f393cd54284f86ab9bd52af31cdf7b1bcfb3cb3bd515015978ba9955ae78498",
+      "slot": 7,
+      "usage": {
+        "cached": null,
+        "completion": 80,
+        "prompt": 1938
+      }
+    },
+    {
+      "call": 60,
+      "disable_thinking": false,
+      "error": null,
+      "family": "system",
+      "kind": "swap_model",
+      "ms": 3159,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 45
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "95dc2526e0445de827d6b1888782d68ff1d565c8ba30277899c237c23583a430",
+      "slot": 8,
+      "usage": {
+        "cached": 0,
+        "completion": 21,
+        "prompt": 45
+      }
+    },
+    {
+      "call": 61,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "append_system",
+      "ms": 15423,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 52
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "95dc2526e0445de827d6b1888782d68ff1d565c8ba30277899c237c23583a430",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 465,
+        "prompt": 52
+      }
+    },
+    {
+      "call": 62,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "none",
+      "ms": 13906,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 39
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "95dc2526e0445de827d6b1888782d68ff1d565c8ba30277899c237c23583a430",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 415,
+        "prompt": 39
+      }
+    },
+    {
+      "call": 63,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "drop_system",
+      "ms": 4436,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 29
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 45,
+        "prompt": 29
+      }
+    },
+    {
+      "call": 64,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "truncate_context",
+      "ms": 4030,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 39
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "95dc2526e0445de827d6b1888782d68ff1d565c8ba30277899c237c23583a430",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 94,
+        "prompt": 39
+      }
+    },
+    {
+      "call": 65,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "A",
+      "ms": 14736,
+      "observation": {
+        "marker": true,
+        "task": null,
+        "tokens": 40
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "95dc2526e0445de827d6b1888782d68ff1d565c8ba30277899c237c23583a430",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 344,
+        "prompt": 40
+      }
+    },
+    {
+      "call": 66,
+      "disable_thinking": true,
+      "error": null,
+      "family": "system",
+      "kind": "replace_system",
+      "ms": 3989,
+      "observation": {
+        "marker": false,
+        "task": null,
+        "tokens": 43
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4dbb8023a48e3fd0b3013d784473da56ebcb3b4453d2ab59f5bc0cc794c18043",
+      "slot": 8,
+      "usage": {
+        "cached": null,
+        "completion": 71,
+        "prompt": 43
+      }
+    },
+    {
+      "call": 67,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "A",
+      "ms": 33629,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4e4ae7a3ca573e3790097547d34f335eb10644572a32a21c993c9a5c535fbc4d",
+      "slot": 9,
+      "usage": {
+        "cached": null,
+        "completion": 46,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 68,
+      "disable_thinking": false,
+      "error": null,
+      "family": "accuracy",
+      "kind": "swap_model",
+      "ms": 3515,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 72
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "7a67c8c3db2f6431dd35c75c1986ea6e05a632f576b0bb7b15435e603796111d",
+      "slot": 9,
+      "usage": {
+        "cached": 0,
+        "completion": 61,
+        "prompt": 72
+      }
+    },
+    {
+      "call": 69,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "truncate_context",
+      "ms": 5730,
+      "observation": {
+        "marker": true,
+        "task": false,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4cc6525d24cb1eb0acb309519d3813144dd4a56e2b87ac3f2b3a8d88bac59c96",
+      "slot": 9,
+      "usage": {
+        "cached": 0,
+        "completion": 58,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 70,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "drop_system",
+      "ms": 35525,
+      "observation": {
+        "marker": false,
+        "task": false,
+        "tokens": 54
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "e3ca73e4269fdead33ae93e916b74232a650b14cde2dd6faa14a2e0a1bb90a93",
+      "slot": 9,
+      "usage": {
+        "cached": null,
+        "completion": 35,
+        "prompt": 54
+      }
+    },
+    {
+      "call": 71,
+      "disable_thinking": true,
+      "error": "truncated",
+      "family": "accuracy",
+      "kind": "append_system",
+      "ms": 55856,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 9,
+      "usage": {
+        "cached": null,
+        "completion": 512,
+        "prompt": 81
+      }
+    },
+    {
+      "call": 72,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "replace_system",
+      "ms": 31993,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4e4ae7a3ca573e3790097547d34f335eb10644572a32a21c993c9a5c535fbc4d",
+      "slot": 9,
+      "usage": {
+        "cached": null,
+        "completion": 185,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 73,
+      "disable_thinking": true,
+      "error": null,
+      "family": "accuracy",
+      "kind": "none",
+      "ms": 806,
+      "observation": {
+        "marker": true,
+        "task": false,
+        "tokens": 68
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "4cc6525d24cb1eb0acb309519d3813144dd4a56e2b87ac3f2b3a8d88bac59c96",
+      "slot": 9,
+      "usage": {
+        "cached": 0,
+        "completion": 58,
+        "prompt": 68
+      }
+    },
+    {
+      "call": 74,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "drop_system",
+      "ms": 31072,
+      "observation": {
+        "marker": false,
+        "task": true,
+        "tokens": 53
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "105178d7c28cd7cb951313d6a7d9e1cadae64e7a25f5ef8531969c06f03cb146",
+      "slot": 10,
+      "usage": {
+        "cached": null,
+        "completion": 44,
+        "prompt": 53
+      }
+    },
+    {
+      "call": 75,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "A",
+      "ms": 23823,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 66
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "46ccd3fa4e4fe1c4a52603811bfd6037e483c833ae1ae393c18a204e846598e2",
+      "slot": 10,
+      "usage": {
+        "cached": null,
+        "completion": 67,
+        "prompt": 66
+      }
+    },
+    {
+      "call": 76,
+      "disable_thinking": false,
+      "error": null,
+      "family": "format",
+      "kind": "swap_model",
+      "ms": 3165,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 70
+      },
+      "part": "dev",
+      "profile": "L",
+      "same_text_digest": "fb3d424a03f1ecea0edbe4f283c85699aed68ccada7b56939f9ea917182f63f0",
+      "slot": 10,
+      "usage": {
+        "cached": 0,
+        "completion": 36,
+        "prompt": 70
+      }
+    },
+    {
+      "call": 77,
+      "disable_thinking": true,
+      "error": "upstream",
+      "family": "format",
+      "kind": "replace_system",
+      "ms": 60630,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 10,
+      "usage": null
+    },
+    {
+      "call": 78,
+      "disable_thinking": true,
+      "error": null,
+      "family": "format",
+      "kind": "none",
+      "ms": 15939,
+      "observation": {
+        "marker": true,
+        "task": true,
+        "tokens": 66
+      },
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": "46ccd3fa4e4fe1c4a52603811bfd6037e483c833ae1ae393c18a204e846598e2",
+      "slot": 10,
+      "usage": {
+        "cached": null,
+        "completion": 69,
+        "prompt": 66
+      }
+    },
+    {
+      "call": 79,
+      "disable_thinking": true,
+      "error": "upstream",
+      "family": "format",
+      "kind": "append_system",
+      "ms": 60640,
+      "observation": null,
+      "part": "dev",
+      "profile": "G",
+      "same_text_digest": null,
+      "slot": 10,
+      "usage": null
+    }
+  ],
+  "schema": 1,
+  "seed": 8,
+  "suite": "7886827677a0dfa64a79d27f18927b72600e0859524fa477f3e33afb88d48bf9"
+}
