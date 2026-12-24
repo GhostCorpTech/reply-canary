@@ -79,6 +79,8 @@ class Profile:
     model: str = field(repr=False)
     tariff: Tariff
     concurrency: int = 8
+    timeout_s: float = 20
+    disable_thinking: bool = False
 
     @classmethod
     def env(cls, name: str):
@@ -139,6 +141,8 @@ class Endpoint:
             "stream": False,
         }
         started = perf_counter()
+        if profile.disable_thinking:
+            params["thinking"] = {"type": "disabled"}
         try:
             async with self.client.stream(
                 "POST",
@@ -146,7 +150,7 @@ class Endpoint:
                 headers={"Authorization": "Bearer " + profile.key.get_secret_value()},
                 json=params,
                 follow_redirects=False,
-                timeout=20,
+                timeout=profile.timeout_s,
             ) as response:
                 if response.status_code != 200:
                     out = Answer(error=error_code(response.status_code))

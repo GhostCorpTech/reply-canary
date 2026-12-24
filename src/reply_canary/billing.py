@@ -115,6 +115,9 @@ class Meter:
             self.unknown += 1
             if usage is None:
                 self.fault = "missing_usage"
+            else:
+                # Unknown cache discount. Full-price usage still bounds this call.
+                self.held += price.upper(usage) - reserved
         else:
             self.held -= reserved
             self.known += value

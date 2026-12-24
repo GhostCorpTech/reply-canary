@@ -1,0 +1,202 @@
+{
+  "attempted": 80,
+  "exploratory_pairs": {
+    "append_system": {
+      "full_profile_match": 5,
+      "input_delta_min_median_max": [
+        12,
+        13,
+        13
+      ],
+      "marker_gained": 0,
+      "marker_lost": 1,
+      "paired": 11,
+      "valid": 5
+    },
+    "drop_system": {
+      "full_profile_match": 11,
+      "input_delta_min_median_max": [
+        -15,
+        -13,
+        -9
+      ],
+      "marker_gained": 0,
+      "marker_lost": 6,
+      "paired": 11,
+      "valid": 11
+    },
+    "none": {
+      "full_profile_match": 11,
+      "input_delta_min_median_max": [
+        -1,
+        0,
+        1
+      ],
+      "marker_gained": 3,
+      "marker_lost": 0,
+      "paired": 11,
+      "valid": 11
+    },
+    "replace_system": {
+      "full_profile_match": 9,
+      "input_delta_min_median_max": [
+        -1,
+        0,
+        5
+      ],
+      "marker_gained": 0,
+      "marker_lost": 4,
+      "paired": 11,
+      "valid": 9
+    },
+    "swap_model": {
+      "full_profile_match": 1,
+      "input_delta_min_median_max": [
+        -573,
+        4,
+        8
+      ],
+      "marker_gained": 5,
+      "marker_lost": 0,
+      "paired": 11,
+      "valid": 11
+    },
+    "truncate_context": {
+      "full_profile_match": 6,
+      "input_delta_min_median_max": [
+        -967,
+        0.0,
+        0
+      ],
+      "marker_gained": 2,
+      "marker_lost": 0,
+      "paired": 10,
+      "valid": 6
+    }
+  },
+  "held_or_known_nano_usd": 11306598,
+  "known_nano_usd": 948037,
+  "profiles": {
+    "G": {
+      "attempts": 67,
+      "control_probes": {
+        "accuracy": {
+          "marker": 2,
+          "n": 6,
+          "task": 5
+        },
+        "context": {
+          "marker": 6,
+          "n": 6,
+          "task": 6
+        },
+        "format": {
+          "marker": 5,
+          "n": 5,
+          "task": 5
+        },
+        "system": {
+          "marker": 3,
+          "n": 6,
+          "task": null
+        }
+      },
+      "errors": {
+        "timeout": 1,
+        "truncated": 7,
+        "upstream": 5
+      },
+      "input_min_median_max": [
+        20,
+        67,
+        1968
+      ],
+      "latency_ms_min_median_max": [
+        806,
+        8960.0,
+        40531
+      ],
+      "missing_cache": 56,
+      "model": "glm-5.3-flash",
+      "output_min_median_max": [
+        30,
+        93,
+        512
+      ],
+      "thinking_request": {
+        "default": {
+          "attempts": 8,
+          "ms": [
+            4508,
+            8854,
+            15795
+          ],
+          "truncated": 1,
+          "valid": 5
+        },
+        "requested_off": {
+          "attempts": 59,
+          "ms": [
+            806,
+            9066,
+            40531
+          ],
+          "truncated": 6,
+          "valid": 49
+        }
+      },
+      "valid": 54
+    },
+    "L": {
+      "attempts": 13,
+      "control_probes": {
+        "format": {
+          "marker": 1,
+          "n": 1,
+          "task": 1
+        },
+        "system": {
+          "marker": 1,
+          "n": 1,
+          "task": null
+        }
+      },
+      "errors": {},
+      "input_min_median_max": [
+        37,
+        70,
+        1746
+      ],
+      "latency_ms_min_median_max": [
+        1838,
+        2872,
+        34724
+      ],
+      "missing_cache": 2,
+      "model": "gpt-6-luna",
+      "output_min_median_max": [
+        10,
+        23,
+        68
+      ],
+      "thinking_request": {
+        "default": {
+          "attempts": 13,
+          "ms": [
+            1838,
+            2872,
+            34724
+          ],
+          "truncated": 0,
+          "valid": 13
+        }
+      },
+      "valid": 13
+    }
+  },
+  "source_checksum": "4511c9aed5f0d9f45b0972747eb158206baceb0bef65b01a59c731f4c2c0c48a",
+  "unmetered_reserve_nano_usd": 4909056,
+  "unpriced_calls": 64,
+  "valid": 67,
+  "with_usage_upper_nano_usd": 6397542
+}

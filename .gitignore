@@ -3,6 +3,7 @@
 /.cache/
 /data/
 /private/
+/eval/experiments/
 /tmp/
 /dist/
 /build/
