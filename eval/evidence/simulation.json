@@ -1,0 +1,685 @@
+{
+  "bets": [
+    -0.95,
+    -0.5,
+    0.5,
+    0.95
+  ],
+  "checksum": "523d56c11f75db8b7d7c802e5d01b1ebc458b4a8431347803a78921ae977b52d",
+  "naive_cutoff": 12,
+  "results": {
+    "aa": {
+      "accuracy": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "behavior": {
+        "detections": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "mean_calls": 119.994,
+        "missed": 3999,
+        "n80": null
+      },
+      "context": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "format": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "joint": {
+        "detections": [
+          0,
+          4,
+          10,
+          10,
+          11
+        ],
+        "mean_calls": 119.856,
+        "missed": 3989,
+        "n80": null
+      },
+      "joint-gap": {
+        "detections": [
+          0,
+          0,
+          2,
+          11,
+          25
+        ],
+        "mean_calls": 119.922,
+        "missed": 3975,
+        "n80": null
+      },
+      "marker": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "mixture": {
+        "detections": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "mean_calls": 119.994,
+        "missed": 3999,
+        "n80": null
+      },
+      "single-0.5": {
+        "detections": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "mean_calls": 119.988,
+        "missed": 3999,
+        "n80": null
+      },
+      "tokens": {
+        "detections": [
+          2,
+          2,
+          5,
+          6,
+          8
+        ],
+        "mean_calls": 119.91,
+        "missed": 3992,
+        "n80": null
+      },
+      "unsafe-max": {
+        "detections": [
+          2,
+          6,
+          15,
+          16,
+          22
+        ],
+        "mean_calls": 119.766,
+        "missed": 3978,
+        "n80": null
+      }
+    },
+    "asymmetric-cache-stress": {
+      "accuracy": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "behavior": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "context": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "format": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "joint": {
+        "detections": [
+          0,
+          1,
+          3,
+          4,
+          4
+        ],
+        "mean_calls": 119.952,
+        "missed": 3996,
+        "n80": null
+      },
+      "joint-gap": {
+        "detections": [
+          0,
+          0,
+          0,
+          4,
+          19
+        ],
+        "mean_calls": 119.976,
+        "missed": 3981,
+        "n80": null
+      },
+      "marker": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "mixture": {
+        "detections": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 24.0,
+        "missed": 0,
+        "n80": 24
+      },
+      "single-0.5": {
+        "detections": [
+          0,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 48.0,
+        "missed": 0,
+        "n80": 48
+      },
+      "tokens": {
+        "detections": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 24.0,
+        "missed": 0,
+        "n80": 24
+      },
+      "unsafe-max": {
+        "detections": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 24.0,
+        "missed": 0,
+        "n80": 24
+      }
+    },
+    "drop-10": {
+      "accuracy": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "behavior": {
+        "detections": [
+          0,
+          1,
+          7,
+          33,
+          82
+        ],
+        "mean_calls": 119.754,
+        "missed": 3918,
+        "n80": null
+      },
+      "context": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "format": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "joint": {
+        "detections": [
+          0,
+          16,
+          32,
+          43,
+          55
+        ],
+        "mean_calls": 119.454,
+        "missed": 3945,
+        "n80": null
+      },
+      "joint-gap": {
+        "detections": [
+          0,
+          1,
+          26,
+          116,
+          296
+        ],
+        "mean_calls": 119.142,
+        "missed": 3704,
+        "n80": null
+      },
+      "marker": {
+        "detections": [
+          0,
+          4,
+          45,
+          201,
+          385
+        ],
+        "mean_calls": 118.5,
+        "missed": 3615,
+        "n80": null
+      },
+      "mixture": {
+        "detections": [
+          1,
+          2,
+          8,
+          34,
+          83
+        ],
+        "mean_calls": 119.73,
+        "missed": 3917,
+        "n80": null
+      },
+      "single-0.5": {
+        "detections": [
+          0,
+          0,
+          0,
+          3,
+          8
+        ],
+        "mean_calls": 119.982,
+        "missed": 3992,
+        "n80": null
+      },
+      "tokens": {
+        "detections": [
+          5,
+          5,
+          5,
+          7,
+          7
+        ],
+        "mean_calls": 119.868,
+        "missed": 3993,
+        "n80": null
+      },
+      "unsafe-max": {
+        "detections": [
+          5,
+          25,
+          80,
+          242,
+          429
+        ],
+        "mean_calls": 117.888,
+        "missed": 3571,
+        "n80": null
+      }
+    },
+    "drop-100": {
+      "accuracy": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "behavior": {
+        "detections": [
+          3352,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 27.888,
+        "missed": 0,
+        "n80": 24
+      },
+      "context": {
+        "detections": [
+          0,
+          0,
+          0,
+          1,
+          4
+        ],
+        "mean_calls": 119.994,
+        "missed": 3996,
+        "n80": null
+      },
+      "format": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "joint": {
+        "detections": [
+          3338,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 27.972,
+        "missed": 0,
+        "n80": 24
+      },
+      "joint-gap": {
+        "detections": [
+          341,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 45.954,
+        "missed": 0,
+        "n80": 48
+      },
+      "marker": {
+        "detections": [
+          3999,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 24.006,
+        "missed": 0,
+        "n80": 24
+      },
+      "mixture": {
+        "detections": [
+          3353,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 27.882,
+        "missed": 0,
+        "n80": 24
+      },
+      "single-0.5": {
+        "detections": [
+          0,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 48.0,
+        "missed": 0,
+        "n80": 48
+      },
+      "tokens": {
+        "detections": [
+          4,
+          4,
+          5,
+          9,
+          10
+        ],
+        "mean_calls": 119.868,
+        "missed": 3990,
+        "n80": null
+      },
+      "unsafe-max": {
+        "detections": [
+          3999,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "mean_calls": 24.006,
+        "missed": 0,
+        "n80": 24
+      }
+    },
+    "drop-30": {
+      "accuracy": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_calls": 120.0,
+        "missed": 3999,
+        "n80": null
+      },
+      "behavior": {
+        "detections": [
+          0,
+          159,
+          1126,
+          2199,
+          2934
+        ],
+        "mean_calls": 99.096,
+        "missed": 1066,
+        "n80": null
+      },
+      "context": {
+        "detections": [
+          0,
+          0,
+          0,
+          1,
+          2
+        ],
+        "mean_calls": 119.994,
+        "missed": 3998,
+        "n80": null
+      },
+      "format": {
+        "detections": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_calls": 120.0,
+        "missed": 4000,
+        "n80": null
+      },
+      "joint": {
+        "detections": [
+          15,
+          205,
+          384,
+          641,
+          1048
+        ],
+        "mean_calls": 112.53,
+        "missed": 2952,
+        "n80": null
+      },
+      "joint-gap": {
+        "detections": [
+          0,
+          108,
+          854,
+          2094,
+          3007
+        ],
+        "mean_calls": 101.664,
+        "missed": 993,
+        "n80": null
+      },
+      "marker": {
+        "detections": [
+          10,
+          872,
+          2145,
+          2903,
+          3467
+        ],
+        "mean_calls": 84.42,
+        "missed": 533,
+        "n80": 120
+      },
+      "mixture": {
+        "detections": [
+          0,
+          160,
+          1127,
+          2201,
+          2936
+        ],
+        "mean_calls": 99.072,
+        "missed": 1064,
+        "n80": null
+      },
+      "single-0.5": {
+        "detections": [
+          0,
+          0,
+          87,
+          664,
+          1917
+        ],
+        "mean_calls": 115.494,
+        "missed": 2083,
+        "n80": null
+      },
+      "tokens": {
+        "detections": [
+          6,
+          7,
+          8,
+          8,
+          9
+        ],
+        "mean_calls": 119.826,
+        "missed": 3991,
+        "n80": null
+      },
+      "unsafe-max": {
+        "detections": [
+          30,
+          955,
+          2197,
+          2932,
+          3488
+        ],
+        "mean_calls": 83.316,
+        "missed": 512,
+        "n80": 120
+      }
+    }
+  },
+  "seed": 58023,
+  "source": "synthetic policy design",
+  "trials": 4000
+}
