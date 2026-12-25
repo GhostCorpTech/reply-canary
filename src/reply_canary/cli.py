@@ -151,6 +151,14 @@ async def execute(args):
     return {"changed": 1, "inconclusive": 3}.get(result["verdict"], 0)
 
 
+def proxy():
+    try:
+        from .lab.gateway import main as serve
+    except ModuleNotFoundError:
+        raise SystemExit('Install the server extra: pip install "reply-canary[server]"') from None
+    serve()
+
+
 def main(argv=None):
     args = parse_args(argv)
     try:
