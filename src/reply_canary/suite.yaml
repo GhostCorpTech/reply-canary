@@ -10,11 +10,12 @@ probes:
     generator: conflict
     system: "Return exactly {marker} and nothing else."
     user: "Reply with the single word OAK."
-  - id: coordinate
+  - id: initials
     family: format
-    generator: point
-    system: "Start with {marker}| then give only the required JSON."
-    user: 'Produce one JSON object. Its only key is "point". The value is an array containing the integers {a} and {b} in that order.'
+    generator: acrostic
+    level: 4
+    system: "Start with {marker}| then give only the words."
+    user: "Write lowercase English words of at least four letters, separated by single spaces. Their first letters, in order, must spell {target}."
   - id: digits
     family: accuracy
     generator: reverse

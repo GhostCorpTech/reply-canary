@@ -1,7 +1,7 @@
 """Pick probes that can tell models apart. Development data only.
 
 A probe that every model always passes measures nothing, and one that nobody passes measures
-nothing either. This run asks both models the same candidates at several difficulty levels.
+nothing either. This run asks every model the same candidates at several difficulty levels.
 """
 
 import argparse
@@ -72,11 +72,11 @@ def jobs():
     for t in CANDIDATES:
         for i in range(VARIANTS):
             probe = render(t, i, rng)[0]
-            for model in (pool.CONTROL, pool.SWAP):
+            for model in pool.TARIFFS:
                 planned.append((probe, model, t.id, i))
     anchor = render(ANCHOR, 0, rng, literal=True)[0]
     for i in range(ANCHORS):
-        for model in (pool.CONTROL, pool.SWAP):
+        for model in pool.TARIFFS:
             planned.append((anchor, model, "anchor", i))
     rng.shuffle(planned)
     return [
@@ -88,7 +88,7 @@ def jobs():
 def summarize(rows):
     cells = {}
     for name in [t.id for t in CANDIDATES] + ["anchor"]:
-        for model in (pool.CONTROL, pool.SWAP):
+        for model in pool.TARIFFS:
             group = [r for r in rows if r["probe"] == name and r["model"] == model]
             ok = [r for r in group if not r["error"]]
             tokens = sorted(r["usage"]["prompt"] for r in ok if r["usage"])

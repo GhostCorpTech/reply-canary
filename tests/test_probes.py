@@ -1,9 +1,18 @@
 from importlib.resources import files
+from random import Random
 
 import pytest
 import yaml
 
-from reply_canary.probes import FAMILIES, load_suite, schedule, score
+from reply_canary.probes import (
+    FAMILIES,
+    GENERATORS,
+    Template,
+    load_suite,
+    render,
+    schedule,
+    score,
+)
 
 
 def test_matched_schedule_and_control():
@@ -27,7 +36,17 @@ def test_matched_schedule_and_control():
 
 
 def test_strict_json():
-    probe = next(a for a, b in schedule(load_suite(), 1) if a.family == "format")
+    probe = render(
+        Template(
+            id="point",
+            family="format",
+            generator="point",
+            system="Start with {marker}|",
+            user="{a} {b}",
+        ),
+        0,
+        Random(1),
+    )[0]
     for body in [
         probe.answer.replace("{", '{"point":0,'),
         probe.answer + " extra",
@@ -57,10 +76,6 @@ def test_bad_yaml(bad):
 
 
 def test_every_generator_accepts_its_own_answer():
-    from random import Random
-
-    from reply_canary.probes import GENERATORS, Template, render
-
     for name, (_, family, scorer, fields, sized) in GENERATORS.items():
         template = Template(
             id=name,
@@ -78,10 +93,6 @@ def test_every_generator_accepts_its_own_answer():
 
 
 def test_initials_accept_other_words_and_reject_wrong_ones():
-    from random import Random
-
-    from reply_canary.probes import Template, render
-
     template = Template(
         id="acrostic",
         family="format",

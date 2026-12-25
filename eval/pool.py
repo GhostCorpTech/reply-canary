@@ -9,15 +9,20 @@ from pathlib import Path
 
 import httpx
 
-from reply_canary.billing import GLM, LUNA, Halt, Tariff, Usage
+from reply_canary.billing import LUNA, Halt, Tariff, Usage
 from reply_canary.probes import Probe, score
 from reply_canary.transport import AUTH_ERRORS, Answer, Draft, Endpoint, Fixture, Profile
 
 ROOT = Path("eval/experiments")
-CONTROL, SWAP = "gpt-6-luna", "glm-5.3-flash"
-TARIFFS = {CONTROL: LUNA, SWAP: GLM}
-# The endpoint sits behind a firewall that refuses a client with about five open requests.
-PARALLEL = {CONTROL: 3, SWAP: 1}
+CONTROL, SWAP, SIBLING = "gpt-6-luna", "gemini-3.1-flash-lite", "gpt-5.6-luna"
+# Nanodollars per token, rounded up from the endpoint's price list.
+TARIFFS = {
+    CONTROL: LUNA,
+    SWAP: Tariff(42, 210, 5, 8192, 1024),
+    SIBLING: Tariff(24, 143, 3, 8192, 1024),
+}
+RETIRED = {"glm-5.3-flash": Tariff(39, 140, 11, 8192, 1024)}
+PARALLEL = {CONTROL: 12, SWAP: 4, SIBLING: 6}
 PAUSE_S = 5
 REFUSALS = 60
 WINDOW = 60
@@ -33,8 +38,8 @@ class Job:
 
 
 def charge(row, tariff: Tariff) -> int:
-    """Upper bound for one receipt. Calls without usage keep their whole reserve."""
-    return tariff.upper(Usage(**row["usage"])) if row["usage"] else tariff.reserve
+    """Upper bound for one receipt. Lost and abandoned attempts keep their whole reserve."""
+    return tariff.ceiling(Usage(**row["usage"]) if row["usage"] else None, row.get("resent", 0))
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -59,7 +64,7 @@ def update_ledger(root: Path, name: str, rows: list[dict]) -> int:
     ledger[name] = {
         "calls": len(rows),
         "errors": sum(bool(r["error"]) for r in rows),
-        "upper_nano_usd": sum(charge(r, TARIFFS[r["model"]]) for r in rows),
+        "upper_nano_usd": sum(charge(r, (TARIFFS | RETIRED)[r["model"]]) for r in rows),
     }
     write_json(path, ledger)
     return sum(e["upper_nano_usd"] for e in ledger.values())
@@ -94,6 +99,7 @@ async def run(
                 **job.meta,
                 "error": answer.error,
                 "refused": refused,
+                "resent": answer.resent,
                 "text": answer.text[:400],
                 **grade(job.probe, answer),
                 "usage": answer.usage.model_dump() if answer.usage else None,
@@ -113,7 +119,7 @@ async def run(
                 if job.id in started:
                     total += save(job, Answer(error="interrupted"))
                     continue
-                reserve = TARIFFS[job.model].reserve
+                reserve = endpoints[job.model].reserve
                 if total + held + reserve > cap:
                     raise Halt("budget")
                 if len(recent) == WINDOW and sum(recent) > WINDOW * 0.3:
@@ -153,9 +159,9 @@ async def run(
 
 
 def live_endpoints(client: httpx.AsyncClient):
-    """Address and key come from RC_CONTROL_* and RC_SWAP_* only."""
+    """Address and key come from RC_CONTROL_*, RC_SWAP_* and RC_SIBLING_* only."""
     found = {}
-    for alias, model in (("CONTROL", CONTROL), ("SWAP", SWAP)):
+    for alias, model in (("CONTROL", CONTROL), ("SWAP", SWAP), ("SIBLING", SIBLING)):
         profile = Profile.env(alias)
         if profile.model != model or profile.tariff != TARIFFS[model]:
             raise SystemExit(f"RC_{alias}_* does not match the published plan")
@@ -164,7 +170,7 @@ def live_endpoints(client: httpx.AsyncClient):
 
 
 def fixtures():
-    return {CONTROL: Fixture(), SWAP: Fixture()}
+    return {model: Fixture() for model in TARIFFS}
 
 
 def client() -> httpx.AsyncClient:

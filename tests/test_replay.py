@@ -68,7 +68,7 @@ async def test_the_campaign_cap_holds_and_crashes_are_not_repeated(tmp_path):
 
     broken = Crashing()
     with pytest.raises(ExceptionGroup):
-        await receipts("dev", tmp_path / "crash", {pool.CONTROL: broken, pool.SWAP: Fixture()})
+        await receipts("dev", tmp_path / "crash", pool.fixtures() | {pool.CONTROL: broken})
     rows = await receipts("dev", tmp_path / "crash")
     lost = [r for r in rows if r["error"] == "interrupted"]
     assert len(rows) == len(jobs("dev")) and 1 <= len(lost) <= sum(pool.PARALLEL.values())
@@ -84,7 +84,7 @@ async def test_firewall_refusals_are_asked_again_and_counted(tmp_path):
                 return Answer(error="gateway")
             return await super().request(probe, draft)
 
-    both = {pool.CONTROL: Firewalled(), pool.SWAP: Fixture()}
+    both = pool.fixtures() | {pool.CONTROL: Firewalled()}
     rows = await pool.run(tmp_path, "x", {}, jobs("dev")[:20], both, 10**12, pause=0)
     assert sum(r["refused"] for r in rows) == 3 and not any(r["error"] for r in rows)
 
