@@ -19,6 +19,7 @@ server = ["fastapi>=0.135,<1", "uvicorn>=0.35,<1"]
 [project.scripts]
 reply-canary = "reply_canary.cli:main"
 reply-canary-admin = "reply_canary.lab.access:admin"
+reply-canary-proxy = "reply_canary.lab.gateway:main"
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.13,<1", "build>=1.2,<2", "numpy>=2.2,<3"]
