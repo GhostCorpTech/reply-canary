@@ -1,76 +1,15 @@
-"""Promote only closed, text-free measurements. Recompute pilot diagnostics without credentials."""
+"""Recompute the abandoned first pilot from its receipts. It guided the redesign, nothing else."""
 
-import argparse
 import json
 from collections import Counter, defaultdict
-from pathlib import Path
 from statistics import median
 
 from reply_canary.billing import Tariff, Usage
-from reply_canary.detector import Outcome
-from reply_canary.probes import fingerprint, unique_object
+from reply_canary.probes import fingerprint
 
-from .collect import plan
+from .pool import ROOT
 
-PUBLIC = Path("eval/evidence")
-FIELDS = (
-    "call",
-    "slot",
-    "part",
-    "profile",
-    "family",
-    "kind",
-    "ms",
-    "usage",
-    "error",
-    "observation",
-    "same_text_digest",
-    "disable_thinking",
-)
-SAFE_ERRORS = {
-    None,
-    "timeout",
-    "upstream",
-    "rejected",
-    "technical",
-    "rate_limit",
-    "envelope",
-    "transport",
-    "truncated",
-    "filtered",
-    "auth",
-    "balance",
-}
-
-
-def export(folder: Path):
-    meta = json.loads((folder / "manifest.json").read_bytes(), object_pairs_hook=unique_object)
-    if meta["mode"] != "live" or meta["phase"] != "pilot":
-        raise ValueError("review requires a live pilot")
-    latest = {}
-    for line in (folder / "meter.jsonl").read_bytes().splitlines():
-        row = json.loads(line, object_pairs_hook=unique_object)
-        if (row["call"] in latest) != (row["state"] == "done"):
-            raise ValueError("unexpected transition")
-        latest[row["call"]] = row
-    if any(r["state"] != "done" for r in latest.values()):
-        raise ValueError("reconcile unclosed calls")
-    clean = [
-        {k: latest[i].get(k, False) if k == "disable_thinking" else latest[i][k] for k in FIELDS}
-        for i in range(len(latest))
-    ]
-    return {
-        "schema": 1,
-        "purpose": "development",
-        "route": "third-party OpenAI-compatible endpoint",
-        "seed": meta["seed"],
-        "suite": meta["suite"],
-        "cap": meta["cap"],
-        "profiles": {
-            arm: dict(model=p["model"], tariff=p["tariff"]) for arm, p in meta["profiles"].items()
-        },
-        "rows": clean,
-    }
+FOLDER = ROOT / "pilot"
 
 
 def dist(values):
@@ -81,34 +20,18 @@ def dist(values):
 
 
 def statistics(data):
-    from reply_canary.probes import load_suite
-
-    if data["suite"] != load_suite().digest or data["purpose"] != "development":
+    if data["purpose"] != "development":
         raise ValueError("incompatible pilot")
-    slots = list(plan("pilot", data["seed"]))
     rows = data["rows"]
-    if not 0 < len(rows) <= len(slots):
-        raise ValueError("invalid pilot size")
+    if [r["call"] for r in rows] != list(range(len(rows))):
+        raise ValueError("modified or reordered receipt")
     held = known = upper = missing = 0
-    for i, r in enumerate(rows):
-        part, p, arm, kind, _ = slots[i]
-        if set(r) != set(FIELDS) or [r[k] for k in FIELDS[:6]] != [
-            i,
-            p.slot,
-            part,
-            arm,
-            p.family,
-            kind,
-        ]:
-            raise ValueError("modified or reordered receipt")
-        if r["error"] not in SAFE_ERRORS or type(r["ms"]) is not int or r["ms"] < 0:
-            raise ValueError("unexpected diagnostic")
-        if not r["error"]:
-            obs = Outcome.model_validate(r["observation"])
-            if (obs.task is None) != (p.family == "system") or obs.tokens != r["usage"]["prompt"]:
-                raise ValueError("invalid scored observation")
-        elif r["observation"] is not None:
+    for r in rows:
+        arm = r["profile"]
+        if bool(r["error"]) == bool(r["observation"]):
             raise ValueError("failure counted as a behavioral signal")
+        if r["observation"] and r["observation"]["tokens"] != r["usage"]["prompt"]:
+            raise ValueError("invalid scored observation")
         price = Tariff(**data["profiles"][arm]["tariff"])
         use = Usage.model_validate(r["usage"]) if r["usage"] else None
         bill = price.bill(use)
@@ -205,28 +128,15 @@ def statistics(data):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--export", type=Path)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    if args.check and args.export:
-        parser.error("Choose either export or verification")
-    evidence = PUBLIC / "pilot.json"
-    report = PUBLIC / "pilot-summary.json"
-    if args.export:
-        source = export(args.export)
-        statistics(source)
-        PUBLIC.mkdir(exist_ok=True, parents=True)
-        evidence.write_text(json.dumps(source, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    data = json.loads(evidence.read_bytes(), object_pairs_hook=unique_object)
-    rendered = json.dumps(statistics(data), indent=2, sort_keys=True) + "\n"
-    if args.check:
-        if rendered != report.read_text(encoding="utf-8"):
-            raise SystemExit("Pilot summary differs from receipts")
+def main(check=False):
+    data = json.loads((FOLDER / "calls.json").read_text(encoding="utf-8"))
+    summary = FOLDER / "summary.json"
+    fresh = statistics(data)
+    if check:
+        if json.loads(summary.read_text(encoding="utf-8")) != fresh:
+            raise SystemExit("Pilot summary differs from its receipts")
     else:
-        report.write_text(rendered, encoding="utf-8")
-        print(rendered)
+        summary.write_text(json.dumps(fresh, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

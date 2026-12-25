@@ -2,12 +2,12 @@
 
 import random
 import secrets
-from dataclasses import asdict, dataclass, replace
+from dataclasses import replace
 from typing import Literal
 
 from pydantic import Field, model_validator
 
-from ..probes import Probe, Record
+from ..probes import Record
 from ..runner import Route
 from ..transport import Draft
 
@@ -53,43 +53,37 @@ class Scenario(Record):
         return cls(**{name: True, "percent": percent})
 
 
-@dataclass(frozen=True)
-class Applied:
-    slot: int
-    selected: bool
-    eligible: bool
-    modified: bool
-    operations: list[str]
+LONG = 40
 
 
-def transform(scenario: Scenario, p: Probe, selected: bool) -> tuple[Draft, Applied]:
-    draft = Draft.original(p)
-    ops = []
-    eligible = (
-        scenario.swap_model
-        or scenario.system != "keep"
-        or (scenario.truncate_context and p.tail is not None)
-    )
-    if selected:
-        if scenario.swap_model:
-            ops.append("swap_model")
-        mode = scenario.system
-        if mode != "keep":
-            system = {
-                "drop": None,
-                "replace": scenario.prompt,
-                "append": p.system + "\n\n" + scenario.prompt,
-            }[mode]
-            if system != p.system:
-                ops.append(mode + "_system")
-                draft = replace(draft, system=system)
-        if scenario.truncate_context and p.tail:
-            draft = replace(draft, user=p.tail)
-            ops.append("truncate_context")
-    return draft, Applied(p.slot, selected, eligible, bool(ops), ops)
+def clip(text: str) -> str:
+    """Forget the older half of a long message, like a context window that slid past it."""
+    lines = text.split("\n")
+    return "\n".join(lines[len(lines) // 2 :]) if len(lines) >= LONG else text
+
+
+def transform(scenario: Scenario, draft: Draft) -> tuple[Draft, list[str]]:
+    """Alter one request. Works on plain messages and knows nothing about probes."""
+    ops = ["swap_model"] if scenario.swap_model else []
+    if scenario.system != "keep":
+        original = draft.system
+        changed = {
+            "drop": None,
+            "replace": scenario.prompt,
+            "append": f"{original}\n\n{scenario.prompt}" if original else scenario.prompt,
+        }[scenario.system]
+        if changed != original:
+            ops.append(scenario.system + "_system")
+            draft = replace(draft, system=changed)
+    if scenario.truncate_context and (shorter := clip(draft.user)) != draft.user:
+        ops.append("truncate_context")
+        draft = replace(draft, user=shorter)
+    return draft, ops
 
 
 class Proxy:
+    """In-process route used by the demo and the replay. The gateway applies the same transform."""
+
     def __init__(self, scenario: Scenario, alternative=None, seed=None):
         if scenario.swap_model and alternative is None:
             raise ValueError("alternative unavailable")
@@ -100,15 +94,23 @@ class Proxy:
         self.plan = {}
 
     def route(self, endpoint, probe):
-        draft, truth = transform(self.scenario, probe, self.mask[probe.slot])
-        self.plan[probe.slot] = truth
-        return Route(self.alternative if "swap_model" in truth.operations else endpoint, draft)
+        original = Draft.original(probe)
+        draft, ops = transform(self.scenario, original)
+        selected = self.mask[probe.slot]
+        self.plan[probe.slot] = {
+            "slot": probe.slot,
+            "selected": selected,
+            "eligible": bool(ops),
+            "modified": selected and bool(ops),
+            "operations": ops if selected else [],
+        }
+        if not selected:
+            return Route(endpoint, original)
+        return Route(self.alternative if "swap_model" in ops else endpoint, draft)
 
     def reveal(self, sent: set[int], pairs):
         valid = {p.slot for p in pairs}
-        rows = [
-            {**asdict(self.plan[i]), "sent": True, "valid_pair": i in valid} for i in sorted(sent)
-        ]
+        rows = [{**self.plan[i], "sent": True, "valid_pair": i in valid} for i in sorted(sent)]
         return {
             "scenario": self.scenario.model_dump(exclude={"prompt"}),
             "slots": rows,

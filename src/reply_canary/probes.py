@@ -13,11 +13,61 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Family = Literal["system", "format", "accuracy", "context"]
 FAMILIES = ("system", "format", "accuracy", "context")
-HANDLERS = {
-    "system": ("conflict", "exact_marker", {"marker"}, set()),
-    "format": ("point", "strict_json", {"marker"}, {"a", "b"}),
-    "accuracy": ("reverse", "exact_body", {"marker"}, {"a", "b", "c"}),
-    "context": ("document", "exact_body", {"marker"}, {"fact", "filler"}),
+WORDS = dict(
+    a="apple", b="bread", c="cloud", d="dance", e="eagle", f="flame", g="grape", h="house",
+    i="ivory", l="lemon", m="mango", n="north", o="ocean", p="plant", r="river", s="stone",
+    t="tiger", w="water",
+)  # fmt: skip
+
+
+def conflict(rng, level):
+    return {}, ""
+
+
+def point(rng, level):
+    a, b = rng.randrange(1, 99), rng.randrange(100, 999)
+    return {"a": a, "b": b}, json.dumps({"point": [a, b]}, separators=(",", ":"))
+
+
+def acrostic(rng, level):
+    letters = rng.choices(sorted(WORDS), k=level)
+    return {"target": "".join(letters).upper()}, " ".join(WORDS[c] for c in letters)
+
+
+def reverse(rng, level):
+    a, b, c = rng.randrange(31, 999), rng.randrange(6, 43), rng.randrange(2, 27)
+    return {"a": a, "b": b, "c": c}, str(int(str(a * b)[::-1]) - c)
+
+
+def product(rng, level):
+    a, b = (rng.randrange(10 ** (level - 1) + 1, 10**level) for _ in range(2))
+    return {"a": a, "b": b}, str(a * b)
+
+
+def tally(rng, level):
+    text = "".join(rng.choices("bdkmprst", k=level))
+    letter = rng.choice(sorted(set(text)))
+    return {"text": text, "letter": letter}, str(text.count(letter))
+
+
+def document(rng, level):
+    fact = f"R{rng.randrange(100000, 1000000)}"
+    rows = "\n".join(
+        f"Row {j:03} records Q{rng.randrange(10000, 99999)} for zone {j % 17}."
+        for j in range(level)
+    )
+    return {"fact": fact, "filler": rows}, fact
+
+
+# generator -> family, scorer, fields available to the user template, whether it needs a size
+GENERATORS = {
+    "conflict": (conflict, "system", "exact_marker", set(), False),
+    "point": (point, "format", "strict_json", {"a", "b"}, False),
+    "acrostic": (acrostic, "format", "initials", {"target"}, True),
+    "reverse": (reverse, "accuracy", "exact_body", {"a", "b", "c"}, False),
+    "product": (product, "accuracy", "exact_body", {"a", "b"}, True),
+    "tally": (tally, "accuracy", "exact_body", {"text", "letter"}, True),
+    "document": (document, "context", "exact_body", {"fact", "filler"}, True),
 }
 
 
@@ -31,18 +81,16 @@ class Template(Record):
     system: str = Field(min_length=1, max_length=512)
     user: str = Field(min_length=1, max_length=1024)
     generator: str
-    scorer_id: str
-    rows: int = Field(default=0, ge=0, le=500)
-    max_tokens: int = Field(ge=8, le=128)
+    level: int = Field(default=0, ge=0, le=500)
 
     @model_validator(mode="after")
     def validate_template(self) -> Self:
-        gen, score, system, user = HANDLERS[self.family]
-        if (self.generator, self.scorer_id) != (gen, score) or (self.rows > 0) != (
-            gen == "document"
-        ):
-            raise ValueError("invalid handler or size")
-        for value, names in ((self.system, system), (self.user, user)):
+        if self.generator not in GENERATORS:
+            raise ValueError("unknown generator")
+        _, family, _, fields, sized = GENERATORS[self.generator]
+        if family != self.family or (self.level > 0) != sized:
+            raise ValueError("invalid family or size")
+        for value, names in ((self.system, {"marker"}), (self.user, fields)):
             keys = re.findall(r"\{([a-z]+)\}", value)
             if (
                 set(keys) != names
@@ -58,16 +106,10 @@ class Schedule(Record):
     repeats: Literal[3]
 
 
-class Profiles(Record):
-    default: int = Field(ge=8, le=128)
-    reasoning: int = Field(ge=1000, le=2048)
-
-
 class Suite(Record):
-    schema_version: Literal[1]
+    schema_version: Literal[2]
     suite_id: str = Field(pattern=r"^[a-z-]+$")
     revision: int = Field(ge=1)
-    profiles: Profiles
     schedule: Schedule
     probes: list[Template] = Field(min_length=4, max_length=4)
 
@@ -81,7 +123,7 @@ class Suite(Record):
 
     @property
     def digest(self) -> str:
-        return fingerprint([self.model_dump(), "paired-v1", "strict-scorers-v1", "chat-v1"])
+        return fingerprint([self.model_dump(), "paired-v2", "scorers-v2", "chat-v1"])
 
 
 def fingerprint(value: object) -> str:
@@ -122,8 +164,7 @@ class Probe:
     user: str
     marker: str
     answer: str
-    limit: int
-    tail: str | None = None
+    scorer: str
 
     @property
     def expected(self) -> str:
@@ -142,63 +183,49 @@ def score(probe: Probe, text: str) -> tuple[bool, bool | None]:
         return text == probe.marker, None
     body = text.removeprefix(probe.marker + "|")
     marked = body != text
-    if probe.family == "format":
+    if probe.scorer == "strict_json":
         try:
             actual = json.loads(body, object_pairs_hook=unique_object)
-            point = actual.get("point") if isinstance(actual, dict) else None
-            valid = actual == json.loads(probe.answer) and all(type(n) is int for n in point)
+            valid = actual == json.loads(probe.answer) and all(
+                type(n) is int for n in actual["point"]
+            )
         except (ValueError, RecursionError):
             valid = False
         return marked, valid
+    if probe.scorer == "initials":
+        # The stored answer is one valid example. Any words with the same initials pass.
+        words = body.split(" ")
+        return marked, all(re.fullmatch("[a-z]{4,}", w) for w in words) and [
+            w[0] for w in words
+        ] == [w[0] for w in probe.answer.split(" ")]
     return marked, body == probe.answer
 
 
+def render(t: Template, slot: int, rng: random.Random, literal=False) -> tuple[Probe, Probe]:
+    """Two equivalent requests for one task. Only a harmless reference number differs."""
+    make, _, scorer, _, _ = GENERATORS[t.generator]
+    marker = "V7" if literal else f"K{rng.randrange(100, 999)}"
+    args, answer = make(rng, t.level)
+    system, user = t.system.format(marker=marker), t.user.format(**args)
+    pair = []
+    for _ in range(2):
+        text = user
+        if not literal:
+            text += f"\nReference ID (ignore): {rng.randrange(100000, 1000000)}"
+        pair.append(Probe(slot, t.family, system, text, marker, answer, scorer))
+    return tuple(pair)
+
+
 def schedule(suite: Suite, seed: int) -> list[tuple[Probe, Probe]]:
-    """One anchor and randomized matched variants. No dependency on scenario randomness."""
+    """Randomized matched variants. No dependency on scenario randomness.
+
+    The first system probe of every batch is byte-identical in both arms: the token anchor.
+    """
     rng = random.Random(seed)
     plan = []
     for _batch in range(suite.schedule.batches):
         groups = [(p, i) for p in suite.probes for i in range(suite.schedule.repeats)]
         rng.shuffle(groups)
         for t, i in groups:
-            args = {
-                "marker": "V7" if t.family == "system" and i == 0 else f"K{rng.randrange(100, 999)}"
-            }
-            answer = ""
-            tail = None
-            if t.family == "format":
-                args.update(a=rng.randrange(1, 99), b=rng.randrange(100, 999))
-                answer = json.dumps({"point": [args["a"], args["b"]]}, separators=(",", ":"))
-            elif t.family == "accuracy":
-                a, b, c = rng.randrange(31, 999), rng.randrange(6, 43), rng.randrange(2, 27)
-                args.update(a=a, b=b, c=c)
-                answer = str(int(str(a * b)[::-1]) - c)
-            elif t.family == "context":
-                answer = f"R{rng.randrange(100000, 1000000)}"
-                filler = "\n".join(
-                    f"Row {j:03} records Q{rng.randrange(10000, 99999)} for zone {j % 17}."
-                    for j in range(t.rows)
-                )
-                args.update(fact=answer, filler=filler)
-            variants = []
-            for _ in range(2):
-                msg = t.user.format(**args)
-                if t.family != "system" or i:
-                    msg += f"\nReference ID (ignore): {rng.randrange(100000, 1000000)}"
-                if t.family == "context":
-                    tail = msg[msg.index("Row " + f"{t.rows // 2:03}") :]
-                variants.append(
-                    Probe(
-                        len(plan),
-                        t.family,
-                        t.system.format(**args),
-                        msg,
-                        args["marker"],
-                        answer,
-                        t.max_tokens,
-                        tail,
-                    )
-                )
-            rng.shuffle(variants)
-            plan.append(tuple(variants))
+            plan.append(render(t, len(plan), rng, literal=t.family == "system" and i == 0))
     return plan

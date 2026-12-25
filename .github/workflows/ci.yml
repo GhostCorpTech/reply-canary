@@ -1,21 +1,66 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+
 jobs:
-  package:
+  python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - uses: astral-sh/setup-uv@v6
         with:
-          enable-cache: true
+          python-version: "3.12"
       - run: uv sync --frozen --extra server
       - run: uv run --frozen ruff check
       - run: uv run --frozen ruff format --check
       - run: uv run --frozen pytest
-      - run: uv run --frozen python -m eval.report --check
-      - run: uv build
+      - name: Recompute every published number from the receipts
+        run: uv run --frozen python -m eval.report --check
+      - name: Install the wheel elsewhere and run an offline check
+        run: |
+          uv build --wheel
+          cd "$RUNNER_TEMP"
+          uv venv clean && uv pip install -p clean "$GITHUB_WORKSPACE"/dist/*.whl
+          clean/bin/reply-canary compare A B --fixture control
+          code=0; clean/bin/reply-canary compare A B --fixture system-drop || code=$?
+          test "$code" -eq 1
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx prettier --check src tests index.html
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait
+      - name: Walk the page in a browser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          node scripts/browser.cjs "$(docker compose exec -T lab reply-canary-admin create-key)"
+      - name: Validate the server stack
+        run: |
+          cp .env.example .env
+          DEMO_PORT=8090 docker compose -f docker-compose.demo.yml config --quiet
+      - if: always()
+        run: docker compose down --volumes

@@ -3,7 +3,7 @@
 /.cache/
 /data/
 /private/
-/eval/experiments/
+/eval/experiments/**/inflight.log
 /tmp/
 /dist/
 /build/

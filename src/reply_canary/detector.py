@@ -1,4 +1,4 @@
-"""Pure blind decision for a closed prefix of balanced pairs."""
+"""Pure blind decision for a prefix of closed batches."""
 
 from collections import Counter
 from math import exp, fsum, log1p
@@ -10,16 +10,20 @@ from .probes import FAMILIES, Family, Record, fingerprint
 
 BATCH = 12
 LIMIT = 60
+REPEATS = 3
+MIN_PAIRS = 8
+MIN_FAMILY = 1
 SIGNALS = ("tokens", "marker", "format", "accuracy", "context", "joint")
 BETS = (-0.95, -0.5, 0.5, 0.95)
 THRESHOLD = 100
 POLICY = {
-    "schema": 1,
+    "schema": 2,
     "bets": BETS,
     "weights": "equal",
     "threshold": THRESHOLD,
     "looks": [12, 24, 36, 48, 60],
-    "missing": "strict",
+    "missing": "tie",
+    "coverage": [MIN_PAIRS, MIN_FAMILY],
     "token_zone": 0,
 }
 
@@ -61,8 +65,11 @@ class Pair(Record):
 
 
 class Prefix(Record):
-    version: Literal[1] = 1
+    """Closed batches plus the pairs that survived in them. Lost pairs are simply absent."""
+
+    version: Literal[2] = 2
     profile: Literal["all", "behavior"] = "all"
+    closed: int = Field(default=0, ge=0, le=LIMIT // BATCH)
     pairs: list[Pair] = Field(max_length=LIMIT)
 
 
@@ -95,39 +102,50 @@ def describe(stats, keys):
     return signals, fsum(signal["contribution"] for signal in signals.values())
 
 
-def decide(pairs: list[Pair], profile: str = "all", only: tuple[str, ...] = SIGNALS) -> dict:
+def covered(families: Counter) -> bool:
+    """Enough usable pairs in one batch to keep scoring. Too many losses end the check."""
+    return families.total() >= MIN_PAIRS and all(families[f] >= MIN_FAMILY for f in FAMILIES)
+
+
+def decide(
+    pairs: list[Pair], closed: int, profile: str = "all", only: tuple[str, ...] = SIGNALS
+) -> dict:
     """Optional subsets are for predeclared offline ablations only."""
-    if len(pairs) % BATCH or len(pairs) > LIMIT or not only or profile not in ("all", "behavior"):
+    if not 0 <= closed <= LIMIT // BATCH or not only or profile not in ("all", "behavior"):
         raise ValueError("invalid plan")
+    slots = [p.slot for p in pairs]
+    if slots != sorted(set(slots)) or (slots and slots[-1] >= closed * BATCH):
+        raise ValueError("out of order, duplicate or open slot")
     stats = {k: Counter() for k in SIGNALS}
-    verdict = None
+    verdict = reason = None
     first = []
     history = []
-    for start in range(0, len(pairs), BATCH):
+    for look in range(closed):
         if verdict:
             raise ValueError("history past first stop")
-        batch = pairs[start : start + BATCH]
-        if Counter(p.family for p in batch) != {f: 3 for f in FAMILIES}:
+        batch = [p for p in pairs if p.slot // BATCH == look]
+        families = Counter(p.family for p in batch)
+        if any(n > REPEATS for n in families.values()):
             raise ValueError("unbalanced probes")
-        for i, pair in enumerate(batch, start):
-            if pair.slot != i:
-                raise ValueError("out of order or duplicate")
+        for pair in batch:
             for key, x in signs(pair, profile).items():
                 stats[key][x] += 1
         signals, e = describe(stats, only)
         history.append(e)
-        if e >= THRESHOLD:
-            verdict = "changed"
+        if not covered(families):
+            verdict, reason = "inconclusive", "coverage"
+        elif e >= THRESHOLD:
+            verdict, reason = "changed", "threshold"
             first = [k for k, d in signals.items() if d["contribution"] >= THRESHOLD] or [
                 "combined"
             ]
-        elif start + BATCH == LIMIT:
-            verdict = "no_difference_detected"
+        elif look + 1 == LIMIT // BATCH:
+            verdict, reason = "no_difference_detected", "complete"
     signals, e = describe(stats, only)
     return {
         "verdict": verdict,
-        "reason": "threshold" if first else "complete" if verdict else "continue",
-        "next": [] if verdict else list(range(len(pairs), len(pairs) + BATCH)),
+        "reason": reason or "continue",
+        "next": [] if verdict else list(range(closed * BATCH, (closed + 1) * BATCH)),
         "e": e,
         "threshold": THRESHOLD,
         "first": first,
@@ -138,4 +156,4 @@ def decide(pairs: list[Pair], profile: str = "all", only: tuple[str, ...] = SIGN
 
 
 def step(prefix: Prefix) -> dict:
-    return decide(prefix.pairs, prefix.profile)
+    return decide(prefix.pairs, prefix.closed, prefix.profile)

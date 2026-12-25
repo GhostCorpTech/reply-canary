@@ -14,19 +14,19 @@ from typing import Literal, Protocol
 from pydantic import Field
 
 from .billing import Halt, Meter
-from .detector import BATCH, LIMIT, Outcome, Pair, Prefix, step
+from .detector import BATCH, LIMIT, Outcome, Pair, Prefix, covered, step
 from .probes import Record, fingerprint, load_suite, schedule, score, unique_object
 from .transport import AUTH_ERRORS, Draft
 
 
 class Reference(Record):
-    version: Literal[1]
+    version: Literal[2]
     suite_digest: str
     seed: int = Field(ge=0, lt=2**63)
     started: int
     finished: int
     origin: Literal["offline", "live"]
-    observations: list[Outcome] = Field(min_length=LIMIT, max_length=LIMIT)
+    observations: list[Outcome | None] = Field(min_length=LIMIT, max_length=LIMIT)
     original_nano_usd: int | None = Field(ge=0)
     checksum: str
 
@@ -38,9 +38,8 @@ class Reference(Record):
         if self.checksum != fingerprint(self.model_dump(exclude={"checksum"})):
             raise ValueError("invalid checksum")
         for (a, _), o in zip(schedule(suite, self.seed), self.observations, strict=True):
-            Pair(slot=a.slot, family=a.family, a=o, b=o)
-            if o.tokens is None:
-                raise ValueError("missing usage")
+            if o is not None:
+                Pair(slot=a.slot, family=a.family, a=o, b=o)
         return time.time() - self.finished
 
 
@@ -77,6 +76,15 @@ async def local_step(prefix: Prefix):
 
 async def ignore_event(event, payload):
     pass
+
+
+def halts(group):
+    """Flatten nested task groups. A refusal inside one pair surfaces two levels deep."""
+    for e in group.exceptions:
+        if isinstance(e, BaseExceptionGroup):
+            yield from halts(e)
+        else:
+            yield str(e)
 
 
 @dataclass
@@ -143,9 +151,9 @@ class Run:
     async def call(self, k, probe, route):
         endpoint = route.endpoint
         async with endpoint.gate:
+            self.meter.start(k)
             if self.recorder:
                 self.recorder.start(k)
-            self.meter.start(k)
             answer = await endpoint.request(probe, route.draft)
             cost = self.meter.finish(k, endpoint.tariff, answer.usage, answer.ms)
             if answer.error in AUTH_ERRORS:
@@ -166,10 +174,10 @@ class Run:
             k: max(r.endpoint.tariff.reserve, getattr(self, "uniform_reserve", 0))
             for k, (_, r) in routes.items()
         }
-        if any(p.limit > r.endpoint.tariff.output_limit for p, r in routes.values()):
-            raise Halt("unsafe_output_limit")
         self.meter.reserve(reserves)
         if self.recorder:
+            if hasattr(self.recorder, "prices"):
+                self.recorder.prices.update({k: r.endpoint.tariff for k, (_, r) in routes.items()})
             self.recorder.reserve(reserves)
         pending = []
         gate = asyncio.Semaphore(12)
@@ -184,7 +192,7 @@ class Run:
                 async with asyncio.TaskGroup() as group:
                     tasks = {k: group.create_task(self.call(k, *routes[k])) for k in keys}
                 observations = {}
-                if self.history:
+                if self.history and self.history.observations[i]:
                     observations["A"] = self.history.observations[i]
                 for k, task in tasks.items():
                     ans = task.result()
@@ -196,8 +204,10 @@ class Run:
                         "clipped": len(ans.text) > 240,
                         "ms": ans.ms,
                     }
-                    if ans.error:
-                        self.faults[(arm, ans.error)] += 1
+                    if not ans.error and not ans.usage and self.profile == "all":
+                        data["error"] = "no_usage"
+                    if data["error"]:
+                        self.faults[(arm, data["error"])] += 1
                     else:
                         obs = observation(probe, ans)
                         observations[arm] = obs
@@ -218,19 +228,20 @@ class Run:
                     tg.create_task(pair(i))
         except* Halt as ex:
             if not self.meter.fault:
-                self.meter.fault = next(
-                    (str(e) for e in ex.exceptions if isinstance(e, Halt)), "interrupted"
-                )
+                self.meter.fault = next(halts(ex))
         if self.meter.fault:
             raise Halt(self.meter.fault)
-        if len(pending) != BATCH:
-            raise Halt("incomplete_batch")
-        ordered = [value for _, value in sorted(pending)]
+        found = dict(pending)
         if self.mode == "baseline":
-            self.ref.extend(ordered)
+            if not covered(Counter(self.slots[i][0].family for i in found)):
+                raise Halt("coverage")
+            self.ref.extend(found.get(i) for i in range(start, start + BATCH))
             return
-        self.pairs.extend(ordered)
-        self.decision = await self.judge(Prefix(profile=self.profile, pairs=self.pairs))
+        self.pairs.extend(found[i] for i in sorted(found))
+        closed = start // BATCH + 1
+        self.decision = await self.judge(
+            Prefix(profile=self.profile, closed=closed, pairs=self.pairs)
+        )
         await self.observe("batch_scored", {"pairs": len(self.pairs), **self.decision})
 
     def report(self, reason):
@@ -325,13 +336,13 @@ async def baseline(a, *, out, **options):
     report = await run.execute()
     if report["reason"] == "saved":
         content = dict(
-            version=1,
+            version=2,
             suite_digest=run.suite.digest,
             seed=run.seed,
             started=started,
             finished=int(time.time()),
             origin=report["evidence_source"],
-            observations=[r.model_dump() for r in run.ref],
+            observations=[r and r.model_dump() for r in run.ref],
             original_nano_usd=run.meter.known if not run.meter.unknown else None,
         )
         snapshot = Reference.model_validate({**content, "checksum": fingerprint(content)})

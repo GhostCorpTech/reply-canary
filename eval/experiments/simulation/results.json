@@ -1,0 +1,946 @@
+{
+  "gap_cutoff": 0.3333333333333333,
+  "paths": 4000,
+  "results": {
+    "broken-symmetry": {
+      "all": {
+        "detected_by": [
+          2036,
+          2036,
+          2036,
+          2036,
+          2037
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          29,
+          31,
+          31,
+          31,
+          31
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          0,
+          2,
+          3,
+          5,
+          9
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          2037,
+          2038,
+          2038,
+          2040,
+          2040
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          2074,
+          2147,
+          2209,
+          2277,
+          2340
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          2046
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      }
+    },
+    "control": {
+      "all": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          1,
+          3
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          53,
+          56,
+          56,
+          56,
+          56
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          0,
+          2,
+          4,
+          5,
+          8
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          5,
+          7,
+          9,
+          12,
+          15
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          87,
+          242,
+          375,
+          514,
+          652
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          38
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      }
+    },
+    "control-lossy": {
+      "all": {
+        "detected_by": [
+          0,
+          0,
+          1,
+          3,
+          4
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          0,
+          1,
+          3,
+          4
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          43,
+          43,
+          43,
+          43,
+          43
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          0,
+          2,
+          8,
+          12,
+          12
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          5,
+          6,
+          7,
+          9,
+          9
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          104,
+          264,
+          405,
+          529,
+          663
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          26
+        ],
+        "inconclusive": 24,
+        "n80": null,
+        "paths": 4000
+      }
+    },
+    "drop-10": {
+      "all": {
+        "detected_by": [
+          0,
+          0,
+          5,
+          21,
+          82
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          0,
+          5,
+          21,
+          82
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          135,
+          152,
+          153,
+          154,
+          154
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          0,
+          15,
+          33,
+          44,
+          60
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          0,
+          1,
+          31,
+          175,
+          419
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          7,
+          8,
+          9,
+          10,
+          10
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          118,
+          434,
+          979,
+          1651,
+          2207
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          492
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      }
+    },
+    "drop-100": {
+      "all": {
+        "detected_by": [
+          3503,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          3503,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          3999,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          3534,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          3999,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          6,
+          6,
+          8,
+          8,
+          9
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 24,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          4000
+        ],
+        "inconclusive": 0,
+        "n80": 120,
+        "paths": 4000
+      }
+    },
+    "drop-30": {
+      "all": {
+        "detected_by": [
+          1,
+          203,
+          1293,
+          2497,
+          3213
+        ],
+        "inconclusive": 0,
+        "n80": 120,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          202,
+          1292,
+          2497,
+          3213
+        ],
+        "inconclusive": 0,
+        "n80": 120,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          939,
+          1228,
+          1382,
+          1462,
+          1522
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          12,
+          262,
+          524,
+          867,
+          1306
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          11,
+          965,
+          2398,
+          3205,
+          3634
+        ],
+        "inconclusive": 0,
+        "n80": 96,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          7,
+          7,
+          8,
+          10,
+          11
+        ],
+        "inconclusive": 0,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          737,
+          2983,
+          3786,
+          3964,
+          3993
+        ],
+        "inconclusive": 0,
+        "n80": 72,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          3851
+        ],
+        "inconclusive": 0,
+        "n80": 120,
+        "paths": 4000
+      }
+    },
+    "drop-30-lossy": {
+      "all": {
+        "detected_by": [
+          0,
+          144,
+          995,
+          2122,
+          2947
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "behavior": {
+        "detected_by": [
+          0,
+          144,
+          995,
+          2122,
+          2947
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "gap": {
+        "detected_by": [
+          854,
+          1088,
+          1183,
+          1245,
+          1274
+        ],
+        "inconclusive": 10,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-accuracy": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-context": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-format": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-joint": {
+        "detected_by": [
+          4,
+          257,
+          451,
+          735,
+          1107
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "only-marker": {
+        "detected_by": [
+          5,
+          722,
+          2085,
+          2925,
+          3465
+        ],
+        "inconclusive": 8,
+        "n80": 120,
+        "paths": 4000
+      },
+      "only-tokens": {
+        "detected_by": [
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "inconclusive": 14,
+        "n80": null,
+        "paths": 4000
+      },
+      "peeking": {
+        "detected_by": [
+          616,
+          2739,
+          3668,
+          3917,
+          3978
+        ],
+        "inconclusive": 6,
+        "n80": 72,
+        "paths": 4000
+      },
+      "permutation": {
+        "detected_by": [
+          0,
+          0,
+          0,
+          0,
+          3747
+        ],
+        "inconclusive": 14,
+        "n80": 120,
+        "paths": 4000
+      }
+    }
+  },
+  "seed": 58023,
+  "source": "synthetic"
+}

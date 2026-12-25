@@ -1,109 +1,115 @@
-"""Offline release gate. Verify evidence, frozen configuration and derived output."""
+"""Rebuild every published number from committed receipts. No network, keys or clock."""
 
 import argparse
 import json
-from pathlib import Path
+from collections import Counter
 
-from reply_canary.billing import Tariff, Usage
+from reply_canary.billing import Usage
 from reply_canary.detector import POLICY
-from reply_canary.probes import fingerprint, load_suite, unique_object
 
-from . import pilot_report, simulation, tables
-from .collect import plan
-from .replay import panels, resample, trajectory
+from . import calibrate, pilot, pool, replay, simulation, stats, tables
+from .endtoend import NAME as LIVE
+from .endtoend import plan as live_plan
+from .panels import PROTOCOL, SEEDS, plan_digest
 
-PUBLIC = Path("eval/evidence")
+METRICS = pool.ROOT / "metrics.json"
 
 
 def read(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify_panel(data):
-    if data["suite"] != load_suite().digest:
-        raise ValueError("suite changed")
-    calls = list(plan(data["purpose"], data["seed"]))
-    if len(calls) != len(data["rows"]) or len(calls) != 420:
-        raise ValueError("incomplete panel")
-    for idx, (r, (phase, p, arm, variant, _)) in enumerate(zip(data["rows"], calls, strict=True)):
-        if [r[k] for k in ("call", "part", "slot", "family", "profile", "kind")] != [
-            idx,
-            phase,
-            p.slot,
-            p.family,
-            arm,
-            variant,
-        ]:
-            raise ValueError("invalid row assignment")
-        rate = Tariff(**data["profiles"][arm]["tariff"])
-        u = Usage.model_validate(r["usage"]) if r["usage"] is not None else None
-        if r["cost"] != rate.bill(u):
-            raise ValueError("cost cannot be reconciled")
-        if (r["observation"] is None) != bool(r["error"]):
-            raise ValueError("unscored success or scored error")
-        if r["observation"] and (not u or r["observation"]["tokens"] != u.prompt):
-            raise ValueError("token count mismatch")
-    return data
+def spending() -> dict:
+    """Price every receipt again. The ledger must agree with the sum of its calls."""
+    ledger = read(pool.ROOT / "ledger.json")
+    for name in ("calibration", "dev", "holdout"):
+        rows = pool.read_rows(pool.ROOT / name / "calls.jsonl")
+        total = sum(pool.charge(r, pool.TARIFFS[r["model"]]) for r in rows)
+        if ledger[name]["calls"] != len(rows) or ledger[name]["upper_nano_usd"] != total:
+            raise ValueError(f"ledger differs from receipts in {name}")
+    return {
+        "runs": ledger,
+        "calls": sum(e["calls"] for e in ledger.values()),
+        "upper_nano_usd": sum(e["upper_nano_usd"] for e in ledger.values()),
+    }
 
 
-def fit_gap(dev):
-    """Freeze a joint-success gap on whole dev control paths. Sparse dev makes it exploratory."""
-    import random
-
-    maxima = []
-    rng = random.Random(74145)
-    for panel in dev:
-        path = [p for p, c in trajectory(panel, "none", 0, rng)]
-        if any(p is None for p in path):
-            continue
-        for _ in range(500):
-            gaps = [p.b.success - p.a.success for p in path]
-            flips = [d * (1 if rng.getrandbits(1) else -1) for d in gaps]
-            maxima.append(max(abs(sum(flips[:j])) / j for j in range(12, 61, 12)))
-    if not maxima:
-        raise ValueError("need complete dev controls")
-    return sorted(maxima)[(99 * len(maxima) + 99) // 100 - 1]
+def routes(rows) -> dict:
+    """Same request, same alias, different token counts: one name hides several backends."""
+    shapes = Counter()
+    for r in rows:
+        if r["probe"] == "anchor" and r["usage"]:
+            detail = Usage(**r["usage"]).reasoning is not None
+            shapes[f"{r['model']}|{r['usage']['prompt']}|{'detail' if detail else 'bare'}"] += 1
+    return dict(sorted(shapes.items()))
 
 
-def verify_experiment(path):
-    protocol = read(path)
-    if protocol["policy"] != fingerprint(POLICY):
-        raise ValueError("policy changed")
-    seen = set()
+def live(rows) -> dict:
+    if [r["id"] for r in rows] != [c["id"] for c in live_plan()][: len(rows)]:
+        raise ValueError("live checks were reordered or dropped")
+    controls = [r for r in rows if r["arm"] == "none"]
+    alarms = sum(r["verdict"] == "changed" for r in controls)
+    usable = [r for r in rows if r["verdict"] in ("changed", "no_difference_detected")]
+    return {
+        "checks": len(rows),
+        "controls": len(controls),
+        "false_alarms": alarms,
+        "false_alarm_upper": round(stats.exact_upper(alarms, len(controls)), 4),
+        "cells": [
+            {k: r[k] for k in ("arm", "rate", "verdict", "reason", "calls", "seconds", "first")}
+            | {
+                "altered": r["altered"],
+                "failed": sum(sum(e.values()) for e in r["errors"].values()),
+            }
+            for r in sorted(rows, key=lambda r: r["id"])
+        ],
+        "full_plan_seconds": sorted(r["seconds"] for r in usable if r["calls"] == 120),
+        "max_upper_nano_usd": max(r["upper_nano_usd"] for r in rows),
+    }
+
+
+def compute() -> dict:
+    protocol = read(PROTOCOL)
+    if protocol["plan"] != plan_digest() or protocol["policy"] != POLICY:
+        raise ValueError("the frozen protocol does not match the code")
     split = {}
     for phase in ("dev", "holdout"):
-        groups = []
-        for item in protocol[phase]:
-            data = verify_panel(read(path.parent / (item["id"] + ".json")))
-            if (
-                fingerprint(data) != item["checksum"]
-                or data["seed"] in seen
-                or data["route"] != protocol["route"]
-            ):
-                raise ValueError("receipt mismatch or seed collision")
-            seen.add(data["seed"])
-            groups.append(data)
-        split[phase] = panels(groups, phase)
-    cutoff = fit_gap(split["dev"])
-    if cutoff != protocol["cutoff"]:
-        raise ValueError("wrong dev threshold")
-    return resample(split["holdout"], protocol["seed"], protocol["draws"], cutoff)
+        rows = pool.read_rows(pool.ROOT / phase / "calls.jsonl")
+        split[phase] = rows, replay.load(rows, SEEDS[phase])
+    cutoff = replay.fit(split["dev"][1])
+    if cutoff != protocol["gap_cutoff"]:
+        raise ValueError("the simple rule was retuned after the freeze")
+    rows, panels = split["holdout"]
+    return {
+        "gap_cutoff": cutoff,
+        "scenarios": replay.replay(panels, cutoff),
+        "false_alarms": replay.false_alarms(panels, cutoff),
+        "answers": replay.answers(rows),
+        "routes": routes(pool.read_rows(pool.ROOT / "calibration" / "calls.jsonl")),
+        "live": live(pool.read_rows(pool.ROOT / LIVE / "checks.jsonl")),
+        "spending": spending(),
+    }
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", required=True)
-    parser.parse_args()
-    pilot_report.main()
-    simulation.main()
-    tables.publish(check=True)
-    protocol = PUBLIC / "confirmatory" / "protocol.json"
-    if protocol.exists():
-        if verify_experiment(protocol) != read(protocol.with_name("metrics.json")):
-            raise SystemExit("Holdout differs from frozen receipts")
-        print("Verified independent panel replay")
+    parser.add_argument("--check", action="store_true", help="Fail on any difference")
+    check = parser.parse_args().check
+    pilot.main(check)
+    simulation.main(check)
+    calibration = pool.ROOT / "calibration"
+    fresh = calibrate.summarize(pool.read_rows(calibration / "calls.jsonl"))
+    metrics = json.loads(json.dumps(compute()))
+    if check:
+        if read(calibration / "summary.json") != fresh:
+            raise SystemExit("Calibration summary differs from its receipts")
+        if read(METRICS) != metrics:
+            raise SystemExit("Metrics differ from the receipts")
     else:
-        print("Confirmed development receipts and synthetic policy checks only. Holdout pending.")
+        pool.write_json(calibration / "summary.json", fresh)
+        pool.write_json(METRICS, metrics)
+    tables.publish(metrics, read(simulation.OUTPUT), fresh, check)
+    print("Every published number matches its receipts" if check else "Report rebuilt")
 
 
 if __name__ == "__main__":

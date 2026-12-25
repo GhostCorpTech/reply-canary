@@ -1,0 +1,21 @@
+name: Security
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+
+# Kept apart from CI: a new advisory in a base image is not a broken build.
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    env:
+      TRIVY: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v ${{ github.workspace }}:/src:ro aquasec/trivy:0.77.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: $TRIVY fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 /src
+      - run: docker compose build
+      - run: $TRIVY image --scanners vuln,secret --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 reply-canary:local
+      - run: $TRIVY image --scanners vuln,secret --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 reply-canary-web

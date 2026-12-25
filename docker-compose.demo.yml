@@ -1,0 +1,68 @@
+# Server stack. Only web is published, on loopback, behind the owner's own nginx.
+x-service: &service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    <<: *service
+    build: ./web
+    ports: ["127.0.0.1:${DEMO_PORT:?set DEMO_PORT}:8080"]
+    networks: [edge, app]
+    cpus: 0.25
+    mem_limit: 64m
+    depends_on:
+      lab: { condition: service_healthy }
+
+  lab:
+    <<: *service
+    build: .
+    image: reply-canary:demo
+    command: [uvicorn, "reply_canary.lab.api:app", --host, 0.0.0.0, --port, "8000", --no-access-log, --proxy-headers, --forwarded-allow-ips, "*"]
+    env_file: .env
+    environment:
+      DEMO_MODE: live
+      DEMO_DATABASE: /data/demo.sqlite
+      DETECTOR_URL: http://detector:8001
+    volumes: ["data:/data"]
+    networks: [app, judge, egress]
+    cpus: 0.75
+    mem_limit: 256m
+    healthcheck: &health
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      detector: { condition: service_healthy }
+
+  detector:
+    <<: *service
+    image: reply-canary:demo
+    build: .
+    command: [uvicorn, "reply_canary.judge_api:app", --host, 0.0.0.0, --port, "8001", --no-access-log]
+    # No route out, no volume, no environment. It cannot learn what the visitor changed.
+    networks: [judge]
+    cpus: 0.5
+    mem_limit: 128m
+    healthcheck:
+      <<: *health
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+
+networks:
+  edge:
+  app: { internal: true }
+  judge: { internal: true }
+  egress:
+
+volumes:
+  data:

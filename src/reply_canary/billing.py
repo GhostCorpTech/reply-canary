@@ -24,6 +24,7 @@ class Usage(Record):
     prompt: int = Field(ge=0, le=10**8)
     completion: int = Field(ge=0, le=10**8)
     cached: int | None = Field(default=None, ge=0)
+    reasoning: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def check_cache(self):
@@ -61,8 +62,8 @@ class Tariff:
         return u.prompt * self.input_rate + u.completion * self.output_rate
 
 
-G = Tariff(39, 140, 11, 8192, 64)
-L = Tariff(13, 66, 1, 12288, 1024)
+LUNA = Tariff(13, 66, 1, 8192, 1024)
+GLM = Tariff(39, 140, 11, 8192, 1024)
 
 
 class Halt(Exception):
@@ -112,11 +113,9 @@ class Meter:
             self.completion += usage.completion
             self.cached += usage.cached or 0
         if value is None:
+            # A lost call keeps its whole reserve. An unknown cache discount is bounded by full price.
             self.unknown += 1
-            if usage is None:
-                self.fault = "missing_usage"
-            else:
-                # Unknown cache discount. Full-price usage still bounds this call.
+            if usage is not None:
                 self.held += price.upper(usage) - reserved
         else:
             self.held -= reserved
