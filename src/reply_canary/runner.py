@@ -67,7 +67,7 @@ def write_reference(path, ref):
 class Recorder(Protocol):
     def reserve(self, entries: dict): ...
     def start(self, k: tuple): ...
-    def finish(self, k, usage, cost, elapsed, error): ...
+    def finish(self, k, usage, cost, elapsed, error, resent): ...
 
 
 async def local_step(prefix: Prefix):
@@ -155,11 +155,11 @@ class Run:
             if self.recorder:
                 self.recorder.start(k)
             answer = await endpoint.request(probe, route.draft)
-            cost = self.meter.finish(k, endpoint.tariff, answer.usage, answer.ms)
+            cost = self.meter.finish(k, endpoint.tariff, answer.usage, answer.ms, answer.resent)
             if answer.error in AUTH_ERRORS:
                 self.meter.fault = answer.error
             if self.recorder:
-                self.recorder.finish(k, answer.usage, cost, answer.ms, answer.error)
+                self.recorder.finish(k, answer.usage, cost, answer.ms, answer.error, answer.resent)
             return answer
 
     async def batch(self, start):
@@ -171,7 +171,7 @@ class Run:
             if self.b:
                 routes[(slot, "B")] = (b, self.route(self.b, b))
         reserves = {
-            k: max(r.endpoint.tariff.reserve, getattr(self, "uniform_reserve", 0))
+            k: max(r.endpoint.reserve, getattr(self, "uniform_reserve", 0))
             for k, (_, r) in routes.items()
         }
         self.meter.reserve(reserves)
@@ -203,6 +203,7 @@ class Run:
                         "text": ans.text[:240],
                         "clipped": len(ans.text) > 240,
                         "ms": ans.ms,
+                        "resent": ans.resent,
                     }
                     if not ans.error and not ans.usage and self.profile == "all":
                         data["error"] = "no_usage"

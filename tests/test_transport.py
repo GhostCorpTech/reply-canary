@@ -87,3 +87,41 @@ async def test_real_chat_contract_over_loopback():
     assert len(calls) == 1 and b"POST /v1/chat/completions" in calls[0][0]
     assert b"private-value" in calls[0][0] and b"system" in calls[0][1]
     assert resp.error == "auth" and "sensitive" not in repr(resp)
+
+
+async def test_hung_requests_are_resent_and_stay_on_the_bill():
+    class Hanging(httpx.AsyncBaseTransport):
+        def __init__(self, hang):
+            self.left, self.calls = hang, 0
+
+        async def handle_async_request(self, request):
+            self.calls += 1
+            if self.left:
+                self.left -= 1
+                await asyncio.sleep(5)
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [{"message": {"content": "V7"}, "finish_reason": "stop"}],
+                    "usage": {
+                        "prompt_tokens": 37,
+                        "completion_tokens": 2,
+                        "prompt_tokens_details": {"cached_tokens": 0},
+                    },
+                },
+            )
+
+    probe = schedule(load_suite(), 82)[0][0]
+    for hang, error, calls in ((0, None, 1), (2, None, 3), (9, "timeout", 3)):
+        wire = Hanging(hang)
+        profile = Profile("http://x/v1", SecretStr("k"), "m", LUNA, timeout_s=0.02, attempts=3)
+        async with httpx.AsyncClient(transport=wire) as client:
+            endpoint = Endpoint(client, profile)
+            answer = await endpoint.request(probe, Draft.original(probe))
+        assert (answer.error, wire.calls, answer.resent) == (error, calls, calls - 1)
+        meter = Meter(endpoint.reserve)
+        meter.reserve({(0, "A"): endpoint.reserve})
+        meter.start((0, "A"))
+        exact = meter.finish((0, "A"), LUNA, answer.usage, answer.ms, answer.resent)
+        assert (exact is None) == (hang > 0) and meter.fault is None
+        assert meter.held + meter.known == LUNA.ceiling(answer.usage, answer.resent)

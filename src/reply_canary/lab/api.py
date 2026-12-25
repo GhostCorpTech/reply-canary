@@ -30,7 +30,7 @@ class Settings:
     per_run: int
     origin: str
     mode: str
-    deadline: int = 180
+    deadline: int = 600
     detector: str | None = None
 
     @classmethod
@@ -49,7 +49,7 @@ class Settings:
                 money(os.environ["DEMO_RUN_BUDGET_USD"]),
                 host,
                 mode,
-                int(os.getenv("DEMO_DEADLINE_S", "180")),
+                int(os.getenv("DEMO_DEADLINE_S", "600")),
                 os.environ["DETECTOR_URL"],
             )
         return cls(
@@ -134,7 +134,7 @@ class Operator:
                 recorder=ticket,
                 deadline=self.config.deadline,
             )
-            run.uniform_reserve = max(ep.tariff.reserve for ep in (base, self.other))
+            run.uniform_reserve = max(ep.reserve for ep in (base, self.other))
             result = await run.execute()
             reason = result["reason"]
             refund = refundable(result)
@@ -316,7 +316,7 @@ def create_app(config=None, provided=None, judge=None):
             spec = Scenario.model_validate(json.loads(buf, object_pairs_hook=unique_object))
         except (ValueError, UnicodeError, RecursionError):
             raise Refused("bad_configuration", 422) from None
-        high = max(op.control.tariff.reserve, op.other.tariff.reserve)
+        high = max(op.control.reserve, op.other.reserve)
         if op.config.per_run < 2 * BATCH * high:
             raise Refused("run_budget", 429)
         ticket = op.store.admit(owner, nonce, 2 * BATCH * high)

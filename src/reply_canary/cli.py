@@ -122,7 +122,7 @@ async def execute(args):
             if args.models_only:
                 for ep in endpoints:
                     await ep.check_model()
-            needed = sum(ep.tariff.reserve for ep in endpoints) * 12
+            needed = sum(ep.reserve for ep in endpoints) * 12
             emit(
                 {
                     "mode": "preflight",
