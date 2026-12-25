@@ -30,7 +30,7 @@ class Settings:
     per_run: int
     origin: str
     mode: str
-    deadline: int = 60
+    deadline: int = 180
     detector: str | None = None
 
     @classmethod
@@ -49,7 +49,7 @@ class Settings:
                 money(os.environ["DEMO_RUN_BUDGET_USD"]),
                 host,
                 mode,
-                60,
+                int(os.getenv("DEMO_DEADLINE_S", "180")),
                 os.environ["DETECTOR_URL"],
             )
         return cls(
@@ -59,8 +59,7 @@ class Settings:
             10**9,
             os.getenv("DEMO_ORIGIN", "http://127.0.0.1:5173"),
             mode,
-            60,
-            os.getenv("DETECTOR_URL"),
+            detector=os.getenv("DETECTOR_URL"),
         )
 
 
@@ -276,8 +275,16 @@ def create_app(config=None, provided=None, judge=None):
     @app.get("/api/access")
     async def access(request: Request, owner: Annotated[str, Depends(verify)]):
         op = request.app.state.operator
+        models = None
+        if op.config.mode == "live":
+            models = {"control": op.control.profile.model, "swap": op.other.profile.model}
         return JSONResponse(
-            {"mode": op.config.mode, **op.store.access(owner)},
+            {
+                "mode": op.config.mode,
+                "deadline_s": op.config.deadline,
+                "models": models,
+                **op.store.access(owner),
+            },
             headers={"Cache-Control": "no-store"},
         )
 

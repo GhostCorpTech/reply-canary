@@ -298,7 +298,7 @@ def admin():
     args = parser.parse_args()
     store = Store(os.getenv("DEMO_DATABASE", "private/demo.sqlite"))
     if args.op == "create-key":
-        print("#/?key=" + store.create())
+        print(os.getenv("DEMO_ORIGIN", "") + "/#/?key=" + store.create())
     elif args.op == "list-keys":
         print(json.dumps(store.keys()))
     elif args.op == "spending":

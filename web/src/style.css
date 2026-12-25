@@ -3,14 +3,16 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
 }
 @font-face {
   font-family: "Inter Variable";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2") format("woff2");
+  src: url("@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2")
+    format("woff2");
   unicode-range: U+0400-052F;
 }
 :root {
@@ -256,7 +258,13 @@ h3 {
   font-weight: 680;
   margin: 21px 0 19px;
 }
-.intro, .ex-body, .ex-head,.entry, .settings { min-width: 0; }
+.intro,
+.ex-body,
+.ex-head,
+.entry,
+.settings {
+  min-width: 0;
+}
 .intro > p {
   font-size: clamp(17px, 1.38vw, 19px);
   color: var(--muted);
