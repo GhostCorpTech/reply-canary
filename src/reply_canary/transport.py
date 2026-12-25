@@ -33,6 +33,7 @@ class Answer:
     usage: Usage | None = None
     error: str | None = None
     ms: int = 0
+    resent: int = 0
 
 
 def parse(body: dict) -> Answer:
@@ -75,9 +76,14 @@ def error_code(status, content_type=""):
     # A firewall in front of the API answers with a web page. That says nothing about the key.
     if status in (401, 403) and "html" in content_type:
         return "gateway"
-    return {400: "rejected", 401: "auth", 402: "balance", 403: "auth", 429: "rate_limit"}.get(
-        status, "upstream"
-    )
+    return {
+        400: "rejected",
+        401: "auth",
+        402: "balance",
+        403: "auth",
+        429: "rate_limit",
+        504: "timeout",
+    }.get(status, "upstream")
 
 
 @dataclass(frozen=True)
@@ -87,7 +93,8 @@ class Profile:
     model: str = field(repr=False)
     tariff: Tariff
     concurrency: int = 8
-    timeout_s: float = 60
+    timeout_s: float = 15
+    attempts: int = 3
 
     @classmethod
     def env(cls, name: str):
@@ -123,7 +130,19 @@ class Profile:
         parallel = int(os.getenv(prefix + "CONCURRENCY", "8"))
         if not 1 <= parallel <= 32:
             raise ValueError("invalid concurrency")
-        return cls(base, SecretStr(required("KEY")), required("MODEL"), price, parallel)
+        patience = float(os.getenv(prefix + "TIMEOUT_S", "15"))
+        attempts = int(os.getenv(prefix + "ATTEMPTS", "3"))
+        if not 1 <= patience <= 180 or not 1 <= attempts <= 5:
+            raise ValueError("invalid timeout or attempts")
+        return cls(
+            base,
+            SecretStr(required("KEY")),
+            required("MODEL"),
+            price,
+            parallel,
+            patience,
+            attempts,
+        )
 
 
 class Endpoint:
@@ -135,7 +154,22 @@ class Endpoint:
         self.client, self.profile, self.tariff = client, profile, profile.tariff
         self.gate = semaphore or asyncio.Semaphore(profile.concurrency)
 
+    @property
+    def reserve(self) -> int:
+        """Every abandoned attempt may still be billed upstream."""
+        return self.tariff.reserve * self.profile.attempts
+
     async def request(self, probe: Probe, draft: Draft) -> Answer:
+        """Ask again when a reply hangs. Both channels follow the same rule."""
+        spent = resent = 0
+        while True:
+            answer = await self.send(draft)
+            spent += answer.ms
+            if answer.error != "timeout" or resent + 1 >= self.profile.attempts:
+                return replace(answer, ms=spent, resent=resent)
+            resent += 1
+
+    async def send(self, draft: Draft) -> Answer:
         profile = self.profile
         messages = []
         if draft.system is not None:
@@ -149,14 +183,18 @@ class Endpoint:
         }
         started = perf_counter()
         try:
-            async with self.client.stream(
-                "POST",
-                profile.base + "/chat/completions",
-                headers={"Authorization": "Bearer " + profile.key.get_secret_value()},
-                json=params,
-                follow_redirects=False,
-                timeout=profile.timeout_s,
-            ) as response:
+            # httpx limits each read. The outer limit covers the whole reply.
+            async with (
+                asyncio.timeout(profile.timeout_s),
+                self.client.stream(
+                    "POST",
+                    profile.base + "/chat/completions",
+                    headers={"Authorization": "Bearer " + profile.key.get_secret_value()},
+                    json=params,
+                    follow_redirects=False,
+                    timeout=profile.timeout_s,
+                ) as response,
+            ):
                 if response.status_code != 200:
                     kind = response.headers.get("content-type", "")
                     out = Answer(error=error_code(response.status_code, kind))
@@ -197,6 +235,7 @@ class Fixture:
 
     offline = True
     tariff = LUNA
+    reserve = LUNA.reserve
 
     def __init__(self, scenario="control"):
         self.scenario = scenario

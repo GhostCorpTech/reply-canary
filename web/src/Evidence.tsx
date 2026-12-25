@@ -148,7 +148,11 @@ export function Evidence({
             {d.evidence_source === "offline"
               ? t("Synthetic · no charge", "Симуляция · бесплатно")
               : d.cost.total_usd === null
-                ? t("Price unknown", "Цена неизвестна")
+                ? t("At most $", "Не больше $") +
+                  (
+                    (d.cost.known_nano_usd + d.cost.held_nano_usd) /
+                    1e9
+                  ).toFixed(4)
                 : "$" + d.cost.total_usd}{" "}
             {d.refund && t(" · Quota restored", " · Попытка возвращена")}
           </div>

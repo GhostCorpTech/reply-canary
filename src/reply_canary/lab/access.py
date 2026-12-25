@@ -248,13 +248,13 @@ class Receipt:
         if k[1] == "B":
             self.sent_b.add(k[0])
 
-    def finish(self, k, usage, cost, elapsed, error):
+    def finish(self, k, usage, cost, elapsed, error, resent=0):
         price = self.prices[k]
-        amount = cost if cost is not None else price.upper(usage) if usage else None
+        amount = cost if cost is not None else price.ceiling(usage, resent)
         with self.store.db() as c:
             if (
                 c.execute(
-                    """UPDATE attempts SET state=?,bound=coalesce(?,reserved),cost=?,prompt=?,completion=?,
+                    """UPDATE attempts SET state=?,bound=?,cost=?,prompt=?,completion=?,
                         cached=?,ms=?,error=? WHERE run=? AND slot=? AND arm=? AND state='sent'""",
                     (
                         "unknown" if cost is None else "priced",

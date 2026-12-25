@@ -58,12 +58,18 @@ class Tariff:
             return None
         return self.upper(usage) - (usage.cached or 0) * (self.input_rate - self.cache_rate)
 
+    def settle(self, usage: Usage | None, resent: int) -> int | None:
+        """Exact price, or nothing when an abandoned attempt may have been billed too."""
+        return None if resent else self.bill(usage)
+
+    def ceiling(self, usage: Usage | None, resent: int) -> int:
+        return (self.upper(usage) if usage else self.reserve) + resent * self.reserve
+
     def upper(self, u: Usage) -> int:
         return u.prompt * self.input_rate + u.completion * self.output_rate
 
 
 LUNA = Tariff(13, 66, 1, 8192, 1024)
-GLM = Tariff(39, 140, 11, 8192, 1024)
 
 
 class Halt(Exception):
@@ -82,6 +88,7 @@ class Meter:
     completion: int = 0
     cached: int = 0
     latency_ms: int = 0
+    resent: int = 0
     fault: str | None = None
     _open: dict[tuple[int, str], int] = field(default_factory=dict)
     _started: set = field(default_factory=set)
@@ -103,9 +110,10 @@ class Meter:
         self._started.add(k)
         self.sent[k[1]] += 1
 
-    def finish(self, k, price: Tariff, usage: Usage | None, elapsed: int):
+    def finish(self, k, price: Tariff, usage: Usage | None, elapsed: int, resent: int = 0):
         reserved = self._open.pop(k)
-        value = price.bill(usage)
+        value = price.settle(usage, resent)
+        self.resent += resent
         self.completed += 1
         self.latency_ms += elapsed
         if usage:
@@ -113,15 +121,14 @@ class Meter:
             self.completion += usage.completion
             self.cached += usage.cached or 0
         if value is None:
-            # A lost call keeps its whole reserve. An unknown cache discount is bounded by full price.
+            # The exact price is out of reach: a lost reply, an abandoned attempt, no cache count.
             self.unknown += 1
-            if usage is not None:
-                self.held += price.upper(usage) - reserved
+            self.held += price.ceiling(usage, resent) - reserved
         else:
             self.held -= reserved
             self.known += value
         if usage and (
-            price.upper(usage) > reserved
+            price.ceiling(usage, resent) > reserved
             or usage.prompt > price.input_bound
             or usage.completion > price.output_limit
         ):
@@ -146,4 +153,5 @@ class Meter:
             "completion_tokens": self.completion,
             "cached_tokens": self.cached,
             "sum_latency_ms": self.latency_ms,
+            "resent": self.resent,
         }

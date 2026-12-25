@@ -14,12 +14,14 @@ REPEATS = 3
 MIN_PAIRS = 8
 MIN_FAMILY = 1
 SIGNALS = ("tokens", "marker", "format", "accuracy", "context", "joint")
-BETS = (-0.95, -0.5, 0.5, 0.95)
+BETS = (-0.9, 0.9)
+# The marker is asked for in every probe and is the cleanest sign of a touched system prompt.
+WEIGHTS = {"tokens": 1, "marker": 3, "format": 1, "accuracy": 1, "context": 1, "joint": 1}
 THRESHOLD = 100
 POLICY = {
     "schema": 2,
     "bets": BETS,
-    "weights": "equal",
+    "weights": WEIGHTS,
     "threshold": THRESHOLD,
     "looks": [12, 24, 36, 48, 60],
     "missing": "tie",
@@ -88,6 +90,7 @@ def e_value(up: int, down: int) -> float:
 
 def describe(stats, keys):
     signals = {}
+    total = sum(WEIGHTS[key] for key in keys)
     for key in keys:
         freq = stats[key]
         e = e_value(freq[1], freq[-1])
@@ -97,7 +100,7 @@ def describe(stats, keys):
             "ties": freq[0],
             "observed": freq.total(),
             "e": e,
-            "contribution": e / len(keys),
+            "contribution": e * WEIGHTS[key] / total,
         }
     return signals, fsum(signal["contribution"] for signal in signals.values())
 

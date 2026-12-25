@@ -3,18 +3,21 @@
 import re
 from pathlib import Path
 
-from .stats import CALLS
+from .pool import TARIFFS
+from .stats import CALLS, exact_upper
 
 NAMES = {
     "en": {
-        "swap_model": "Another model",
+        "swap_model": "Model from another family",
+        "swap_sibling": "Older sibling model",
         "append_system": "Hidden text added to system",
         "replace_system": "System prompt replaced",
         "drop_system": "System prompt removed",
         "truncate_context": "Older half of a long message dropped",
     },
     "ru": {
-        "swap_model": "Другая модель",
+        "swap_model": "Модель другого семейства",
+        "swap_sibling": "Старая модель того же семейства",
         "append_system": "Скрытый текст дописан в system",
         "replace_system": "System заменён",
         "drop_system": "System удалён",
@@ -63,7 +66,7 @@ def table(head, rows, align=None):
     return "\n".join("| " + " | ".join(map(str, r)) + " |" for r in lines)
 
 
-def scenarios(metrics, lang):
+def scenarios(metrics, lang, rates=("10", "30", "100")):
     head = {
         "en": ["What changed in B", "Share", "Calls to notice", "Missed", "Missed, tokens ignored"],
         "ru": [
@@ -77,6 +80,8 @@ def scenarios(metrics, lang):
     rows = []
     for key, rules in metrics["scenarios"].items():
         arm, rate = key.split("/")
+        if rate not in rates:
+            continue
         cells = []
         for rule in ("all", "behavior"):
             low, high = rules[rule]["band"][-1]
@@ -85,6 +90,36 @@ def scenarios(metrics, lang):
             )
         rows.append([NAMES[lang][arm], f"{rate}%", spread(rules["all"]), *cells])
     return table(head, rows)
+
+
+def headline(metrics, lang):
+    """The scenario and the rule named in the frozen protocol, whatever they turned out to be."""
+    cell = metrics["scenarios"]["drop_system/30"]["behavior"]
+    quiet, live_runs = metrics["false_alarms"]["all"], metrics["live"]
+    alarms = quiet["alarms"] + live_runs["false_alarms"]
+    checks = quiet["panels"] + live_runs["controls"]
+    fields = {
+        "calls": reach(cell["n80"]),
+        "low": reach(cell["n80_range"][0]),
+        "high": reach(cell["n80_range"][1]),
+        "missed": pct(1 - cell["detected_by"][-1]),
+        "alarms": alarms,
+        "checks": checks,
+        "upper": pct(exact_upper(alarms, checks)),
+    }
+    text = {
+        "en": "**{calls} calls** (95% band {low}–{high}) are enough to notice that the system prompt "
+        "is gone from 30% of requests, without looking at token counts. {missed} of such checks miss "
+        "it. Unmodified channels raised **{alarms} false alarms in {checks} checks**; that alone only "
+        "proves a rate below {upper}. The design limit is 1%, under "
+        "[stated assumptions](docs/adr/0001-sequential-test.md).",
+        "ru": "**{calls} вызовов** (95% полоса {low}–{high}) хватает, чтобы заметить пропажу "
+        "системного промпта в 30% запросов, не глядя на счётчик токенов. {missed} таких проверок её "
+        "пропускают. На каналах без изменений — **ложных тревог {alarms} на {checks} проверок**; "
+        "само по себе это доказывает лишь частоту ниже {upper}. Расчётный предел — 1% при "
+        "[описанных предпосылках](docs/adr/0001-sequential-test.md).",
+    }[lang]
+    return text.format(**fields)
 
 
 def compare(metrics, rules):
@@ -141,11 +176,11 @@ def probes(summary):
     rows = []
     names = dict.fromkeys(k.split("/")[0] for k in summary)
     for name in names:
-        cells = [summary[f"{name}/{m}"] for m in ("gpt-6-luna", "glm-5.3-flash")]
+        cells = [summary[f"{name}/{m}"] for m in TARIFFS]
         if name == "anchor":
             continue
         rows.append([f"`{name}`"] + [f"{c['task']}/{c['scored']}" for c in cells])
-    return table(["Candidate probe", "gpt-6-luna", "glm-5.3-flash"], rows)
+    return table(["Candidate probe", *TARIFFS], rows)
 
 
 def routes(metrics):
@@ -185,8 +220,11 @@ def spending(metrics):
 
 def blocks(metrics, simulation, calibration):
     return {
-        "scenarios-en": scenarios(metrics, "en"),
-        "scenarios-ru": scenarios(metrics, "ru"),
+        "headline-en": headline(metrics, "en"),
+        "headline-ru": headline(metrics, "ru"),
+        "scenarios-en": scenarios(metrics, "en", ("30", "100")),
+        "scenarios-ru": scenarios(metrics, "ru", ("30", "100")),
+        "scenarios-all": scenarios(metrics, "en"),
         "rivals": compare(metrics, RIVALS),
         "ablation": compare(metrics, ABLATION),
         "alarms": alarms(metrics),

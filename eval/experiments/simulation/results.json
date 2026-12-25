@@ -80,8 +80,8 @@
           0,
           2,
           3,
-          5,
-          9
+          8,
+          13
         ],
         "inconclusive": 0,
         "n80": null,
@@ -102,10 +102,10 @@
       "only-tokens": {
         "detected_by": [
           2037,
-          2038,
-          2038,
-          2040,
-          2040
+          2039,
+          2039,
+          2039,
+          2039
         ],
         "inconclusive": 0,
         "n80": null,
@@ -142,8 +142,8 @@
           0,
           0,
           0,
-          1,
-          3
+          0,
+          1
         ],
         "inconclusive": 0,
         "n80": null,
@@ -214,8 +214,8 @@
           0,
           2,
           4,
-          5,
-          8
+          8,
+          15
         ],
         "inconclusive": 0,
         "n80": null,
@@ -237,9 +237,9 @@
         "detected_by": [
           5,
           7,
-          9,
-          12,
-          15
+          7,
+          8,
+          8
         ],
         "inconclusive": 0,
         "n80": null,
@@ -349,7 +349,7 @@
           2,
           8,
           12,
-          12
+          14
         ],
         "inconclusive": 24,
         "n80": null,
@@ -370,10 +370,10 @@
       "only-tokens": {
         "detected_by": [
           5,
-          6,
           7,
-          9,
-          9
+          8,
+          8,
+          8
         ],
         "inconclusive": 24,
         "n80": null,
@@ -408,10 +408,10 @@
       "all": {
         "detected_by": [
           0,
-          0,
-          5,
-          21,
-          82
+          1,
+          17,
+          94,
+          267
         ],
         "inconclusive": 0,
         "n80": null,
@@ -420,10 +420,10 @@
       "behavior": {
         "detected_by": [
           0,
-          0,
-          5,
-          21,
-          82
+          1,
+          17,
+          94,
+          267
         ],
         "inconclusive": 0,
         "n80": null,
@@ -481,9 +481,9 @@
         "detected_by": [
           0,
           15,
-          33,
-          44,
-          60
+          48,
+          70,
+          83
         ],
         "inconclusive": 0,
         "n80": null,
@@ -494,8 +494,8 @@
           0,
           1,
           31,
-          175,
-          419
+          187,
+          471
         ],
         "inconclusive": 0,
         "n80": null,
@@ -504,10 +504,10 @@
       "only-tokens": {
         "detected_by": [
           7,
-          8,
           9,
-          10,
-          10
+          9,
+          9,
+          9
         ],
         "inconclusive": 0,
         "n80": null,
@@ -541,7 +541,7 @@
     "drop-100": {
       "all": {
         "detected_by": [
-          3503,
+          3991,
           4000,
           4000,
           4000,
@@ -553,7 +553,7 @@
       },
       "behavior": {
         "detected_by": [
-          3503,
+          3991,
           4000,
           4000,
           4000,
@@ -639,9 +639,9 @@
         "detected_by": [
           6,
           6,
-          8,
-          8,
-          9
+          6,
+          6,
+          6
         ],
         "inconclusive": 0,
         "n80": null,
@@ -675,11 +675,11 @@
     "drop-30": {
       "all": {
         "detected_by": [
-          1,
-          203,
-          1293,
-          2497,
-          3213
+          4,
+          621,
+          2120,
+          3132,
+          3611
         ],
         "inconclusive": 0,
         "n80": 120,
@@ -687,11 +687,11 @@
       },
       "behavior": {
         "detected_by": [
-          0,
-          202,
-          1292,
-          2497,
-          3213
+          3,
+          620,
+          2120,
+          3132,
+          3611
         ],
         "inconclusive": 0,
         "n80": 120,
@@ -748,10 +748,10 @@
       "only-joint": {
         "detected_by": [
           12,
-          262,
-          524,
-          867,
-          1306
+          345,
+          713,
+          980,
+          1204
         ],
         "inconclusive": 0,
         "n80": null,
@@ -760,10 +760,10 @@
       "only-marker": {
         "detected_by": [
           11,
-          965,
-          2398,
-          3205,
-          3634
+          982,
+          2636,
+          3458,
+          3758
         ],
         "inconclusive": 0,
         "n80": 96,
@@ -773,9 +773,9 @@
         "detected_by": [
           7,
           7,
-          8,
-          10,
-          11
+          7,
+          7,
+          7
         ],
         "inconclusive": 0,
         "n80": null,
@@ -810,25 +810,25 @@
       "all": {
         "detected_by": [
           0,
-          144,
-          995,
-          2122,
-          2947
+          428,
+          1760,
+          2829,
+          3433
         ],
-        "inconclusive": 14,
-        "n80": null,
+        "inconclusive": 9,
+        "n80": 120,
         "paths": 4000
       },
       "behavior": {
         "detected_by": [
           0,
-          144,
-          995,
-          2122,
-          2947
+          428,
+          1760,
+          2829,
+          3433
         ],
-        "inconclusive": 14,
-        "n80": null,
+        "inconclusive": 9,
+        "n80": 120,
         "paths": 4000
       },
       "gap": {
@@ -882,34 +882,34 @@
       "only-joint": {
         "detected_by": [
           4,
-          257,
-          451,
-          735,
-          1107
+          327,
+          642,
+          908,
+          1120
         ],
-        "inconclusive": 14,
+        "inconclusive": 13,
         "n80": null,
         "paths": 4000
       },
       "only-marker": {
         "detected_by": [
           5,
-          722,
-          2085,
-          2925,
-          3465
+          736,
+          2294,
+          3252,
+          3653
         ],
         "inconclusive": 8,
-        "n80": 120,
+        "n80": 96,
         "paths": 4000
       },
       "only-tokens": {
         "detected_by": [
           8,
-          8,
-          8,
-          8,
-          8
+          9,
+          9,
+          9,
+          9
         ],
         "inconclusive": 14,
         "n80": null,

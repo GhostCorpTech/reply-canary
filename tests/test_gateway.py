@@ -4,7 +4,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from reply_canary.billing import GLM, LUNA
+from reply_canary.billing import LUNA, Tariff
 from reply_canary.lab.gateway import create_gateway
 from reply_canary.lab.proxy import CASES, FAULT_TEXT, Scenario
 from reply_canary.probes import load_suite, schedule
@@ -12,7 +12,9 @@ from reply_canary.runner import compare
 from reply_canary.transport import Draft, Endpoint, Fixture, Profile
 
 CONTROL = Profile("http://upstream/v1", SecretStr("key-control"), "control-model", LUNA)
-SWAP = Profile("http://upstream/v1", SecretStr("key-swap"), "swap-model", GLM)
+SWAP = Profile(
+    "http://upstream/v1", SecretStr("key-swap"), "swap-model", Tariff(42, 210, 5, 8192, 1024)
+)
 
 
 class Upstream:

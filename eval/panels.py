@@ -1,7 +1,8 @@
 """Collect whole panels once, then replay every scenario from them.
 
 A panel is one full check plan: sixty tasks. Each task gets a control answer, a second
-independent control answer, and one answer per intervention, all close together in time.
+independent control answer, and one answer per intervention. Models are queued separately, so
+answers from the control model stay close in time and the swapped ones may drift by minutes.
 """
 
 import argparse
@@ -21,7 +22,7 @@ SEEDS = {
     "dev": (310001, 310002),
     "holdout": (720001, 720002, 720003, 720004, 720005, 720006, 720007, 720008),
 }
-ARMS = ("A", "none", *CASES)
+ARMS = ("A", "none", *CASES, "swap_sibling")
 PROTOCOL = pool.ROOT / "protocol.json"
 
 
@@ -38,7 +39,8 @@ def panel(seed: int):
                 draft, ops = transform(Scenario.named(arm, 100), draft)
                 if not ops:
                     continue  # Too short to truncate: the unmodified answer stands in.
-            yield a.slot, arm, pool.SWAP if "swap_model" in ops else pool.CONTROL, probe, draft
+            model = {"swap_model": pool.SWAP, "swap_sibling": pool.SIBLING}.get(arm, pool.CONTROL)
+            yield a.slot, arm, model, probe, draft
 
 
 def jobs(phase: str):

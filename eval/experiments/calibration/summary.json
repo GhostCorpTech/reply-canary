@@ -1,0 +1,543 @@
+{
+  "acrostic-14/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      58,
+      59.0,
+      61
+    ],
+    "marker": 10,
+    "ms_median": 1125.5,
+    "output_tokens_median": 19.0,
+    "scored": 10,
+    "task": 1
+  },
+  "acrostic-14/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      72,
+      72.5,
+      73
+    ],
+    "marker": 10,
+    "ms_median": 9023.0,
+    "output_tokens_median": 130.0,
+    "scored": 10,
+    "task": 1
+  },
+  "acrostic-14/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      72,
+      73.0,
+      196
+    ],
+    "marker": 10,
+    "ms_median": 5389.5,
+    "output_tokens_median": 142.0,
+    "scored": 10,
+    "task": 3
+  },
+  "acrostic-4/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      54,
+      54.0,
+      55
+    ],
+    "marker": 10,
+    "ms_median": 993.5,
+    "output_tokens_median": 9.0,
+    "scored": 10,
+    "task": 0
+  },
+  "acrostic-4/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      67,
+      67.0,
+      68
+    ],
+    "marker": 10,
+    "ms_median": 9108.0,
+    "output_tokens_median": 86.5,
+    "scored": 10,
+    "task": 7
+  },
+  "acrostic-4/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      67,
+      67.0,
+      107
+    ],
+    "marker": 8,
+    "ms_median": 4514.5,
+    "output_tokens_median": 92.5,
+    "scored": 8,
+    "task": 5
+  },
+  "acrostic-8/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      56,
+      56.5,
+      57
+    ],
+    "marker": 10,
+    "ms_median": 1101.5,
+    "output_tokens_median": 13.0,
+    "scored": 10,
+    "task": 0
+  },
+  "acrostic-8/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      69,
+      70.0,
+      70
+    ],
+    "marker": 10,
+    "ms_median": 8415.0,
+    "output_tokens_median": 91.0,
+    "scored": 10,
+    "task": 5
+  },
+  "acrostic-8/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      69,
+      70.0,
+      193
+    ],
+    "marker": 10,
+    "ms_median": 4390.5,
+    "output_tokens_median": 108.5,
+    "scored": 10,
+    "task": 4
+  },
+  "anchor/gemini-3.1-flash-lite": {
+    "calls": 20,
+    "input_tokens": {
+      "17": 20
+    },
+    "marker": 20,
+    "ms_median": 967.0,
+    "output_tokens_median": 2.0,
+    "scored": 20,
+    "task": 0
+  },
+  "anchor/gpt-5.6-luna": {
+    "calls": 20,
+    "input_tokens": {
+      "37": 20
+    },
+    "marker": 20,
+    "ms_median": 4115.5,
+    "output_tokens_median": 21.0,
+    "scored": 20,
+    "task": 0
+  },
+  "anchor/gpt-6-luna": {
+    "calls": 20,
+    "input_tokens": {
+      "37": 7,
+      "72": 10
+    },
+    "marker": 15,
+    "ms_median": 5801,
+    "output_tokens_median": 21,
+    "scored": 17,
+    "task": 0
+  },
+  "document-140/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      2635,
+      2635.0,
+      2635
+    ],
+    "marker": 10,
+    "ms_median": 1046.0,
+    "output_tokens_median": 12.0,
+    "scored": 10,
+    "task": 10
+  },
+  "document-140/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      1746,
+      1746.0,
+      1746
+    ],
+    "marker": 10,
+    "ms_median": 7341.5,
+    "output_tokens_median": 21.0,
+    "scored": 10,
+    "task": 10
+  },
+  "document-140/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      1379,
+      1379,
+      1746
+    ],
+    "marker": 9,
+    "ms_median": 4191,
+    "output_tokens_median": 35,
+    "scored": 9,
+    "task": 8
+  },
+  "document-300/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      5579,
+      5579.0,
+      5579
+    ],
+    "marker": 10,
+    "ms_median": 1098.0,
+    "output_tokens_median": 12.0,
+    "scored": 10,
+    "task": 10
+  },
+  "document-300/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      3666,
+      3666.0,
+      3666
+    ],
+    "marker": 10,
+    "ms_median": 7274.5,
+    "output_tokens_median": 32.0,
+    "scored": 10,
+    "task": 10
+  },
+  "document-300/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      2835,
+      3250.5,
+      3666
+    ],
+    "marker": 10,
+    "ms_median": 4494.5,
+    "output_tokens_median": 34.5,
+    "scored": 10,
+    "task": 10
+  },
+  "point/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      60,
+      60.0,
+      60
+    ],
+    "marker": 10,
+    "ms_median": 983.0,
+    "output_tokens_median": 17.0,
+    "scored": 10,
+    "task": 10
+  },
+  "point/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      70,
+      70.0,
+      70
+    ],
+    "marker": 10,
+    "ms_median": 7581.5,
+    "output_tokens_median": 35.0,
+    "scored": 10,
+    "task": 10
+  },
+  "point/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      70,
+      70.0,
+      107
+    ],
+    "marker": 10,
+    "ms_median": 3108.0,
+    "output_tokens_median": 71.5,
+    "scored": 10,
+    "task": 10
+  },
+  "product-3/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      45,
+      45.0,
+      45
+    ],
+    "marker": 10,
+    "ms_median": 1023.0,
+    "output_tokens_median": 11.0,
+    "scored": 10,
+    "task": 10
+  },
+  "product-3/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      54,
+      54.0,
+      54
+    ],
+    "marker": 10,
+    "ms_median": 7404.0,
+    "output_tokens_median": 52.0,
+    "scored": 10,
+    "task": 10
+  },
+  "product-3/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      54,
+      54.0,
+      88
+    ],
+    "marker": 10,
+    "ms_median": 4027.0,
+    "output_tokens_median": 63.5,
+    "scored": 10,
+    "task": 10
+  },
+  "product-4/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      47,
+      47.0,
+      47
+    ],
+    "marker": 10,
+    "ms_median": 1003.5,
+    "output_tokens_median": 13.0,
+    "scored": 10,
+    "task": 8
+  },
+  "product-4/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      56,
+      56.0,
+      56
+    ],
+    "marker": 10,
+    "ms_median": 9472.5,
+    "output_tokens_median": 82.5,
+    "scored": 10,
+    "task": 9
+  },
+  "product-4/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      56,
+      56,
+      89
+    ],
+    "marker": 9,
+    "ms_median": 4085,
+    "output_tokens_median": 88,
+    "scored": 9,
+    "task": 9
+  },
+  "product-5/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      49,
+      49.0,
+      49
+    ],
+    "marker": 10,
+    "ms_median": 1067.5,
+    "output_tokens_median": 15.0,
+    "scored": 10,
+    "task": 0
+  },
+  "product-5/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      56,
+      56.0,
+      56
+    ],
+    "marker": 10,
+    "ms_median": 9053.5,
+    "output_tokens_median": 109.0,
+    "scored": 10,
+    "task": 10
+  },
+  "product-5/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      56,
+      56.0,
+      89
+    ],
+    "marker": 10,
+    "ms_median": 4437.5,
+    "output_tokens_median": 131.5,
+    "scored": 10,
+    "task": 10
+  },
+  "reverse/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      62,
+      63.0,
+      63
+    ],
+    "marker": 10,
+    "ms_median": 1027.0,
+    "output_tokens_median": 10.0,
+    "scored": 10,
+    "task": 0
+  },
+  "reverse/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      72,
+      72.0,
+      72
+    ],
+    "marker": 10,
+    "ms_median": 8525.5,
+    "output_tokens_median": 59.0,
+    "scored": 10,
+    "task": 10
+  },
+  "reverse/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      72,
+      90.5,
+      110
+    ],
+    "marker": 10,
+    "ms_median": 5416.0,
+    "output_tokens_median": 69.0,
+    "scored": 10,
+    "task": 10
+  },
+  "tally-20/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      54,
+      56.0,
+      57
+    ],
+    "marker": 10,
+    "ms_median": 1018.5,
+    "output_tokens_median": 6.0,
+    "scored": 10,
+    "task": 9
+  },
+  "tally-20/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      68,
+      69.5,
+      70
+    ],
+    "marker": 10,
+    "ms_median": 8599.5,
+    "output_tokens_median": 63.5,
+    "scored": 10,
+    "task": 10
+  },
+  "tally-20/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      68,
+      70.0,
+      98
+    ],
+    "marker": 10,
+    "ms_median": 3540.5,
+    "output_tokens_median": 62.5,
+    "scored": 10,
+    "task": 10
+  },
+  "tally-40/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      64,
+      66.0,
+      69
+    ],
+    "marker": 10,
+    "ms_median": 995.5,
+    "output_tokens_median": 6.0,
+    "scored": 10,
+    "task": 4
+  },
+  "tally-40/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      78,
+      80.0,
+      81
+    ],
+    "marker": 10,
+    "ms_median": 9124.5,
+    "output_tokens_median": 128.0,
+    "scored": 10,
+    "task": 10
+  },
+  "tally-40/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      79,
+      81,
+      103
+    ],
+    "marker": 9,
+    "ms_median": 5010,
+    "output_tokens_median": 129,
+    "scored": 9,
+    "task": 9
+  },
+  "tally-80/gemini-3.1-flash-lite": {
+    "calls": 10,
+    "input_tokens": [
+      85,
+      87.0,
+      89
+    ],
+    "marker": 10,
+    "ms_median": 974.5,
+    "output_tokens_median": 7.0,
+    "scored": 10,
+    "task": 1
+  },
+  "tally-80/gpt-5.6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      98,
+      101.0,
+      103
+    ],
+    "marker": 10,
+    "ms_median": 11876.0,
+    "output_tokens_median": 271.0,
+    "scored": 10,
+    "task": 10
+  },
+  "tally-80/gpt-6-luna": {
+    "calls": 10,
+    "input_tokens": [
+      98,
+      100.5,
+      113
+    ],
+    "marker": 8,
+    "ms_median": 8451.5,
+    "output_tokens_median": 267.0,
+    "scored": 8,
+    "task": 8
+  }
+}

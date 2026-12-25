@@ -1,0 +1,55 @@
+{
+  "gap_cutoff": 0.16666666666666666,
+  "headline": {
+    "metric": "Calls after which at least 80% of checks report a change",
+    "rule": "behavior",
+    "scenario": "drop_system/30"
+  },
+  "plan": "b1011e5f31d041194394c5ab2b7395150e5fd1c926385bf7c6e96e5093c56cdc",
+  "policy": {
+    "bets": [
+      -0.9,
+      0.9
+    ],
+    "coverage": [
+      8,
+      1
+    ],
+    "looks": [
+      12,
+      24,
+      36,
+      48,
+      60
+    ],
+    "missing": "tie",
+    "schema": 2,
+    "threshold": 100,
+    "token_zone": 0,
+    "weights": {
+      "accuracy": 1,
+      "context": 1,
+      "format": 1,
+      "joint": 1,
+      "marker": 3,
+      "tokens": 1
+    }
+  },
+  "seeds": {
+    "dev": [
+      310001,
+      310002
+    ],
+    "holdout": [
+      720001,
+      720002,
+      720003,
+      720004,
+      720005,
+      720006,
+      720007,
+      720008
+    ]
+  },
+  "unit": "One whole panel. Masks inside a panel add no independent evidence."
+}

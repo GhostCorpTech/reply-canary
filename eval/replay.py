@@ -3,7 +3,6 @@
 import numpy as np
 
 from reply_canary.detector import LIMIT, SIGNALS, Outcome, Pair, signs
-from reply_canary.lab.proxy import CASES
 from reply_canary.probes import FAMILIES, fingerprint, load_suite, schedule, score
 
 from . import stats
@@ -96,7 +95,7 @@ def fit(dev) -> float:
     )
 
 
-def band(per_panel: np.ndarray, seed: int):
+def band(per_panel: np.ndarray, copies: int, seed: int):
     """Simultaneous 95% band over the five looks. Panels, not masks, are the independent unit."""
     n = len(per_panel)
     center = per_panel.mean(axis=0)
@@ -104,8 +103,10 @@ def band(per_panel: np.ndarray, seed: int):
     draws = per_panel[rng.integers(0, n, (BOOTSTRAP, n))].mean(axis=1)
     radius = np.sort(np.abs(draws - center).max(axis=1))[int(0.95 * BOOTSTRAP) - 1]
     low, high = np.maximum(0, center - radius), np.minimum(1, center + radius)
-    # Identical panels carry no spread to resample. The exact bound for n panels still applies.
-    floor, ceiling = stats.exact_interval(n, n)[0], stats.exact_interval(0, n)[1]
+    # Identical panels carry no spread to resample, so use an exact bound instead: on panels when
+    # each gave one path, on masks when each gave many and none of them behaved differently.
+    trials = n if copies == 1 else copies
+    floor, ceiling = stats.exact_interval(trials, trials)[0], stats.exact_interval(0, trials)[1]
     low = np.where(center == 1, np.minimum(low, floor), low)
     high = np.where(center == 0, np.maximum(high, ceiling), high)
     return low, high
@@ -115,7 +116,7 @@ def summarize(per_panel: list[np.ndarray], seed: int) -> dict:
     """Detection share by calls sent, averaged over masks within a panel, then over panels."""
     shares = np.array([np.array(stats.curve(s)) / len(s) for s in per_panel])
     mean = shares.mean(axis=0)
-    low, high = band(shares, seed)
+    low, high = band(shares, len(per_panel[0]), seed)
     return {
         "detected_by": [round(float(v), 4) for v in mean],
         "band": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(low, high, strict=True)],
@@ -130,7 +131,7 @@ def summarize(per_panel: list[np.ndarray], seed: int) -> dict:
 def replay(panels, cutoff) -> dict:
     """Every scenario against every rule on the same paths."""
     results = {}
-    for arm, rate in [(a, r) for a in CASES for r in RATES]:
+    for arm, rate in [(a, r) for a in ARMS[2:] for r in RATES]:
         found = {}
         for panel_seed, slots in panels.items():
             x, valid = paths(slots, arm, rate, seed_for(panel_seed, arm, rate))

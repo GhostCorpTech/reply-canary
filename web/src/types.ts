@@ -45,7 +45,12 @@ export type Decision = {
   signals: Record<string, Metric>;
   pairs: number;
   stop: { history: number[]; e: number; first: string[] };
-  cost: { total_usd: string | null; unknown_calls: number };
+  cost: {
+    total_usd: string | null;
+    unknown_calls: number;
+    known_nano_usd: number;
+    held_nano_usd: number;
+  };
   calls: { A: number; B: number };
   provider_errors: Record<string, Record<string, number>>;
   refund: boolean;

@@ -122,7 +122,7 @@ async def execute(args):
             if args.models_only:
                 for ep in endpoints:
                     await ep.check_model()
-            needed = sum(ep.tariff.reserve for ep in endpoints) * 12
+            needed = sum(ep.reserve for ep in endpoints) * 12
             emit(
                 {
                     "mode": "preflight",
@@ -149,6 +149,14 @@ async def execute(args):
     if result["status"] == "failed":
         return 4
     return {"changed": 1, "inconclusive": 3}.get(result["verdict"], 0)
+
+
+def proxy():
+    try:
+        from .lab.gateway import main as serve
+    except ModuleNotFoundError:
+        raise SystemExit('Install the server extra: pip install "reply-canary[server]"') from None
+    serve()
 
 
 def main(argv=None):

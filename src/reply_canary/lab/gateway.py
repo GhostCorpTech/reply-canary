@@ -21,6 +21,7 @@ from ..transport import Draft, Profile
 from .proxy import Scenario, transform
 
 LIMIT_BYTES = 262_144
+UPSTREAM_TIMEOUT_S = 60
 
 
 class Message(Record):
@@ -104,7 +105,7 @@ def create_gateway(
                     "max_tokens": call.max_tokens,
                     "stream": False,
                 },
-                timeout=target.timeout_s,
+                timeout=UPSTREAM_TIMEOUT_S,
                 follow_redirects=False,
             )
             if reply.status_code != 200:
