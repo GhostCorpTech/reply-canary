@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from reply_canary.lab.proxy import CASES, Proxy, Scenario, transform
+from reply_canary.lab.proxy import CASES, Proxy, Scenario, clip, transform
 from reply_canary.probes import load_suite, schedule
 from reply_canary.runner import Run
 from reply_canary.transport import Draft, Fixture
@@ -25,25 +25,30 @@ def test_bad_input(data):
         Scenario.model_validate(data)
 
 
-def test_proxies_preserve_control_and_tail():
+def test_each_fault_touches_only_what_it_claims():
     for _, p in schedule(load_suite(), 33):
         original = Draft.original(p)
-        for scenario in CASES:
-            case = Scenario.named(scenario, 100)
-            assert transform(case, p, False)[0] == original
-            request, truth = transform(case, p, True)
-            if scenario == "truncate_context":
-                assert truth.modified == (p.tail is not None)
-                if p.tail:
+        for name in CASES:
+            request, ops = transform(Scenario.named(name, 100), original)
+            if name == "truncate_context":
+                assert bool(ops) == (p.family == "context")
+                if ops:
                     assert p.answer not in request.user and request.user.endswith(p.user[-40:])
-            elif scenario == "swap_model":
-                assert truth.modified and request == original
+                    assert request.system == original.system
+            elif name == "swap_model":
+                assert ops and request == original
             else:
                 assert request.user == original.user and request.system != original.system
-                if scenario == "drop_system":
-                    assert request.system is None
-                if scenario == "append_system":
+                assert (request.system is None) == (name == "drop_system")
+                if name == "append_system":
                     assert request.system.startswith(original.system)
+    assert transform(Scenario(), original) == (original, [])
+
+
+def test_clip_keeps_short_messages_and_the_question():
+    assert clip("short\nquestion") == "short\nquestion"
+    text = "\n".join(["fact", *map(str, range(60)), "question"])
+    assert clip(text).endswith("question") and "fact" not in clip(text)
 
 
 async def test_blind_under_hidden_config_change():

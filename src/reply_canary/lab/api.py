@@ -5,7 +5,7 @@ import json
 import os
 import re
 from contextlib import asynccontextmanager, suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
@@ -74,6 +74,22 @@ def event(seq, run, kind, data):
     return f"id: {seq}\nevent: {kind}\ndata: {msg}\n\n"
 
 
+OUTAGES = {"timeout", "transport", "upstream", "rate_limit", "gateway", "envelope", "no_usage"}
+
+
+def refundable(result) -> bool:
+    """Return the attempt when the service failed, never when the visitor's own prompt did.
+
+    A hidden prompt that asks for an essay truncates or filters every B reply. Refunding that
+    would hand out unlimited paid runs.
+    """
+    if result["status"] == "failed":
+        return True
+    errors = result["provider_errors"]
+    outage = any(errors["A"].values()) or OUTAGES & errors["B"].keys()
+    return result["verdict"] == "inconclusive" and bool(outage)
+
+
 class Operator:
     def __init__(self, config, store, control, other, judge):
         self.config, self.store = config, store
@@ -87,7 +103,7 @@ class Operator:
         refund = True
 
         async def send(kind, payload):
-            await asyncio.wait_for(queue.put((kind, payload)), timeout=3)
+            queue.put_nowait((kind, payload))
 
         base = self.control
         try:
@@ -122,14 +138,7 @@ class Operator:
             run.uniform_reserve = max(ep.tariff.reserve for ep in (base, self.other))
             result = await run.execute()
             reason = result["reason"]
-            failed = (
-                result["status"] == "failed"
-                or any(result["provider_errors"].values())
-                or reason in ("missing_usage", "incomplete_batch", "deadline")
-            )
-            refund = failed
-            if reason == "deadline":
-                result["verdict"] = "inconclusive"
+            refund = refundable(result)
             ticket.end(reason, refund)
             if result["status"] == "failed":
                 await send("failed", {"reason": reason, "id": run_id, "refund": refund})
@@ -146,7 +155,7 @@ class Operator:
             ticket.end(reason, refund)
 
     async def stream(self, request, kid, ticket, scenario):
-        queue = asyncio.Queue(32)
+        queue = asyncio.Queue()  # A run emits about seventy events. A slow reader cannot stall it.
         run_id = ticket.id
         seq = 0
         task = None
@@ -200,12 +209,9 @@ def create_app(config=None, provided=None, judge=None):
             if provided:
                 endpoints = provided
             elif cfg.mode == "live":
-                control = replace(
-                    Profile.env("G"), disable_thinking=os.getenv("RC_G_DISABLE_THINKING") == "1"
-                )
-                second = Profile.env("L")
-                if control.model != "glm-5.3-flash" or second.model != "gpt-6-luna":
-                    raise RuntimeError("approved profiles required")
+                control, second = Profile.env("CONTROL"), Profile.env("SWAP")
+                if control.model == second.model:
+                    raise RuntimeError("the swap needs a different model")
                 endpoints = (Endpoint(client, control), Endpoint(client, second))
             else:
                 endpoints = (Fixture(), Fixture("system-drop"))

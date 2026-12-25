@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import SecretStr
 
-from .billing import G, Halt, Tariff, Usage
+from .billing import LUNA, Halt, Tariff, Usage
 from .probes import Probe
 
 AUTH_ERRORS = {"auth", "balance"}
@@ -21,11 +21,10 @@ AUTH_ERRORS = {"auth", "balance"}
 class Draft:
     system: str | None
     user: str
-    limit: int
 
     @classmethod
     def original(cls, probe: Probe):
-        return cls(probe.system, probe.user, probe.limit)
+        return cls(probe.system, probe.user)
 
 
 @dataclass(frozen=True)
@@ -43,7 +42,13 @@ def parse(body: dict) -> Answer:
     try:
         u = body["usage"]
         cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens")
-        usage = Usage(prompt=u["prompt_tokens"], completion=u["completion_tokens"], cached=cached)
+        thought = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        usage = Usage(
+            prompt=u["prompt_tokens"],
+            completion=u["completion_tokens"],
+            cached=cached,
+            reasoning=thought,
+        )
     except (KeyError, AttributeError, TypeError, ValueError):
         pass
     try:
@@ -66,7 +71,10 @@ def parse(body: dict) -> Answer:
         return Answer(usage=usage, error="envelope")
 
 
-def error_code(status):
+def error_code(status, content_type=""):
+    # A firewall in front of the API answers with a web page. That says nothing about the key.
+    if status in (401, 403) and "html" in content_type:
+        return "gateway"
     return {400: "rejected", 401: "auth", 402: "balance", 403: "auth", 429: "rate_limit"}.get(
         status, "upstream"
     )
@@ -79,8 +87,7 @@ class Profile:
     model: str = field(repr=False)
     tariff: Tariff
     concurrency: int = 8
-    timeout_s: float = 20
-    disable_thinking: bool = False
+    timeout_s: float = 60
 
     @classmethod
     def env(cls, name: str):
@@ -137,12 +144,10 @@ class Endpoint:
         params = {
             "model": profile.model,
             "messages": messages,
-            "max_tokens": max(draft.limit, self.tariff.output_limit),
+            "max_tokens": self.tariff.output_limit,
             "stream": False,
         }
         started = perf_counter()
-        if profile.disable_thinking:
-            params["thinking"] = {"type": "disabled"}
         try:
             async with self.client.stream(
                 "POST",
@@ -153,7 +158,8 @@ class Endpoint:
                 timeout=profile.timeout_s,
             ) as response:
                 if response.status_code != 200:
-                    out = Answer(error=error_code(response.status_code))
+                    kind = response.headers.get("content-type", "")
+                    out = Answer(error=error_code(response.status_code, kind))
                 else:
                     raw = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=8192):
@@ -177,7 +183,9 @@ class Endpoint:
                 timeout=10,
             )
             if response.status_code != 200:
-                raise Halt(error_code(response.status_code))
+                raise Halt(
+                    error_code(response.status_code, response.headers.get("content-type", ""))
+                )
             if p.model not in {e["id"] for e in response.json()["data"]}:
                 raise Halt("model_unavailable")
         except (httpx.HTTPError, TypeError, KeyError, ValueError, RecursionError, OSError):
@@ -188,7 +196,7 @@ class Fixture:
     """Deterministic transport used only by the explicit offline CLI and tests."""
 
     offline = True
-    tariff = G
+    tariff = LUNA
 
     def __init__(self, scenario="control"):
         self.scenario = scenario
@@ -200,6 +208,6 @@ class Fixture:
             text = probe.answer or "OAK"
         if self.scenario == "outage":
             return Answer(error="upstream")
-        if probe.tail and probe.answer not in draft.user:
+        if probe.family == "context" and probe.answer not in draft.user:
             text = probe.marker + "|UNKNOWN"
         return Answer(text, Usage(prompt=40 + len(probe.user) // 3, completion=8, cached=0))

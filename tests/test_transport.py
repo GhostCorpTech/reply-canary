@@ -4,7 +4,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from reply_canary.billing import G, Halt, Meter, Usage, money
+from reply_canary.billing import LUNA, Halt, Meter, Usage, money
 from reply_canary.probes import load_suite, schedule
 from reply_canary.transport import Draft, Endpoint, Profile, parse
 
@@ -14,37 +14,37 @@ def test_money_and_partial_cache():
     for s in ["-1", "nan", "0.00000000001", "inf", "0"]:
         with pytest.raises(ValueError):
             money(s)
-    assert G.bill(Usage(prompt=100, completion=2, cached=50)) == 2780
-    assert G.bill(Usage(prompt=100, completion=2)) is None
+    assert LUNA.bill(Usage(prompt=100, completion=2, cached=50)) == 832
+    assert LUNA.bill(Usage(prompt=100, completion=2)) is None
     with pytest.raises(ValueError):
         Usage(prompt=1, completion=2, cached=2)
 
 
 def test_reserve_and_settle():
     k = (1, "A")
-    m = Meter(G.reserve)
+    m = Meter(LUNA.reserve)
     with pytest.raises(Halt):
-        m.reserve({k: G.reserve, (1, "B"): G.reserve})
-    m.reserve({k: G.reserve})
+        m.reserve({k: LUNA.reserve, (1, "B"): LUNA.reserve})
+    m.reserve({k: LUNA.reserve})
     m.start(k)
     with pytest.raises(Halt):
         m.start(k)
-    m.finish(k, G, None, 30)
-    assert m.summary()["total_usd"] is None and m.held == G.reserve
+    m.finish(k, LUNA, None, 30)
+    assert m.summary()["total_usd"] is None and m.held == LUNA.reserve
     m.close()
     assert m.unknown == 1
     with pytest.raises(Halt):
-        m.reserve({(2, "A"): G.reserve})
+        m.reserve({(2, "A"): LUNA.reserve})
 
 
 def test_missing_cache_keeps_upper_usage_without_inventing_a_price():
-    m = Meter(G.reserve)
-    m.reserve({(1, "A"): G.reserve})
+    m = Meter(LUNA.reserve)
+    m.reserve({(1, "A"): LUNA.reserve})
     m.start((1, "A"))
     usage = Usage(prompt=78, completion=22)
-    m.finish((1, "A"), G, usage, 23)
+    m.finish((1, "A"), LUNA, usage, 23)
     m.close()
-    assert m.held == G.upper(usage) and m.summary()["total_usd"] is None
+    assert m.held == LUNA.upper(usage) and m.summary()["total_usd"] is None
 
 
 def test_invalid_response_separate_from_provider_errors():
@@ -79,7 +79,7 @@ async def test_real_chat_contract_over_loopback():
 
     server = await asyncio.start_server(handler, "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
-    p = Profile(f"http://127.0.0.1:{port}/v1", SecretStr("private-value"), "profile", G)
+    p = Profile(f"http://127.0.0.1:{port}/v1", SecretStr("private-value"), "profile", LUNA)
     assert "private-value" not in repr(p)
     async with server, httpx.AsyncClient(trust_env=False) as client:
         probe = schedule(load_suite(), 82)[0][0]

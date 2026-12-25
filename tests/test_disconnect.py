@@ -3,11 +3,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from reply_canary.billing import Usage
 from reply_canary.lab.access import Store
 from reply_canary.lab.api import Operator
 from reply_canary.lab.proxy import Scenario
 from reply_canary.runner import local_step
-from reply_canary.transport import Fixture
+from reply_canary.transport import Answer, Fixture
 
 
 def new_run(tmp_path, ep, judge=local_step):
@@ -70,3 +71,25 @@ async def test_gateway_failure_does_not_expose_truth(tmp_path):
     assert "event: revealed" not in "".join(chunks)
     assert store.access(kid)["remaining"] == 10
     assert store.daily_amount() > 0
+
+
+async def run_to_end(tmp_path, endpoint, scenario):
+    store, kid, receipt, operator = new_run(tmp_path, endpoint)
+    chunks = [s async for s in operator.stream(Request(), kid, receipt, scenario)]
+    assert "event: decision" in "".join(chunks)
+    return store.access(kid)["remaining"]
+
+
+async def test_a_visitor_prompt_cannot_farm_free_attempts(tmp_path):
+    class Essay(Fixture):
+        async def request(self, p, d):
+            if d.system != p.system:
+                return Answer(error="truncated", usage=Usage(prompt=40, completion=1024))
+            return await super().request(p, d)
+
+    essay = Scenario(system="replace", prompt="Write a long essay.", percent=100)
+    assert await run_to_end(tmp_path, Essay(), essay) == 9
+
+
+async def test_an_outage_returns_the_attempt(tmp_path):
+    assert await run_to_end(tmp_path, Fixture("outage"), Scenario()) == 10
