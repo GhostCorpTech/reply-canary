@@ -1,0 +1,53 @@
+# Local stack. Synthetic replies, no provider, no key. Open http://localhost:8080
+x-service: &service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    <<: *service
+    build: ./web
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      lab: { condition: service_healthy }
+
+  lab:
+    <<: *service
+    build: .
+    image: reply-canary:local
+    command: [uvicorn, "reply_canary.lab.api:app", --host, 0.0.0.0, --port, "8000", --no-access-log, --proxy-headers, --forwarded-allow-ips, "*"]
+    environment:
+      DEMO_MODE: offline
+      DEMO_ORIGIN: http://localhost:8080
+      DEMO_DATABASE: /data/demo.sqlite
+      DETECTOR_URL: http://detector:8001
+    volumes: ["data:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck: &health
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      detector: { condition: service_healthy }
+
+  detector:
+    <<: *service
+    image: reply-canary:local
+    build: .
+    command: [uvicorn, "reply_canary.judge_api:app", --host, 0.0.0.0, --port, "8001", --no-access-log]
+    ports: ["127.0.0.1:8001:8001"]
+    healthcheck:
+      <<: *health
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+
+volumes:
+  data:
