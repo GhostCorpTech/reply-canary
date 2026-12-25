@@ -1,1 +1,1 @@
-"""Server-side scenario and access controls."""
+"""Access-controlled interactive experiment. No provider traffic during bootstrap."""

@@ -5,7 +5,7 @@ import json
 import os
 import re
 from contextlib import asynccontextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated
 
@@ -200,7 +200,10 @@ def create_app(config=None, provided=None, judge=None):
             if provided:
                 endpoints = provided
             elif cfg.mode == "live":
-                control, second = Profile.env("G"), Profile.env("L")
+                control = replace(
+                    Profile.env("G"), disable_thinking=os.getenv("RC_G_DISABLE_THINKING") == "1"
+                )
+                second = Profile.env("L")
                 if control.model != "glm-5.3-flash" or second.model != "gpt-6-luna":
                     raise RuntimeError("approved profiles required")
                 endpoints = (Endpoint(client, control), Endpoint(client, second))
