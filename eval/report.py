@@ -22,9 +22,9 @@ def read(path):
 def spending() -> dict:
     """Price every receipt again. The ledger must agree with the sum of its calls."""
     ledger = read(pool.ROOT / "ledger.json")
-    for name in ("calibration", "dev", "holdout"):
+    for name in ("calibration-1", "calibration", "dev", "holdout"):
         rows = pool.read_rows(pool.ROOT / name / "calls.jsonl")
-        total = sum(pool.charge(r, pool.TARIFFS[r["model"]]) for r in rows)
+        total = sum(pool.charge(r, (pool.TARIFFS | pool.RETIRED)[r["model"]]) for r in rows)
         if ledger[name]["calls"] != len(rows) or ledger[name]["upper_nano_usd"] != total:
             raise ValueError(f"ledger differs from receipts in {name}")
     return {
@@ -70,7 +70,7 @@ def live(rows) -> dict:
 
 def compute() -> dict:
     protocol = read(PROTOCOL)
-    if protocol["plan"] != plan_digest() or protocol["policy"] != POLICY:
+    if protocol["plan"] != plan_digest() or protocol["policy"] != json.loads(json.dumps(POLICY)):
         raise ValueError("the frozen protocol does not match the code")
     split = {}
     for phase in ("dev", "holdout"):

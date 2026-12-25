@@ -3,18 +3,21 @@
 import re
 from pathlib import Path
 
+from .pool import TARIFFS
 from .stats import CALLS
 
 NAMES = {
     "en": {
-        "swap_model": "Another model",
+        "swap_model": "Model from another family",
+        "swap_sibling": "Older sibling model",
         "append_system": "Hidden text added to system",
         "replace_system": "System prompt replaced",
         "drop_system": "System prompt removed",
         "truncate_context": "Older half of a long message dropped",
     },
     "ru": {
-        "swap_model": "Другая модель",
+        "swap_model": "Модель другого семейства",
+        "swap_sibling": "Старая модель того же семейства",
         "append_system": "Скрытый текст дописан в system",
         "replace_system": "System заменён",
         "drop_system": "System удалён",
@@ -141,11 +144,11 @@ def probes(summary):
     rows = []
     names = dict.fromkeys(k.split("/")[0] for k in summary)
     for name in names:
-        cells = [summary[f"{name}/{m}"] for m in ("gpt-6-luna", "glm-5.3-flash")]
+        cells = [summary[f"{name}/{m}"] for m in TARIFFS]
         if name == "anchor":
             continue
         rows.append([f"`{name}`"] + [f"{c['task']}/{c['scored']}" for c in cells])
-    return table(["Candidate probe", "gpt-6-luna", "glm-5.3-flash"], rows)
+    return table(["Candidate probe", *TARIFFS], rows)
 
 
 def routes(metrics):

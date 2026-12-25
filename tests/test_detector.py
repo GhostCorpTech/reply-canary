@@ -20,14 +20,14 @@ def path(k=0):
 
 
 def test_threshold_and_symmetric_directions():
-    assert decide(path(10)[:12], 1)["e"] == pytest.approx(71.71896228)
-    p = path(11)[:12]
+    assert decide(path(9)[:12], 1)["e"] == pytest.approx((1.9**9 + 0.1**9) / 4 + 0.5)
+    p = path(10)[:12]
     result = decide(p, 1)
-    assert result["e"] == pytest.approx(137.05608615)
-    assert result["first"] == ["combined"] and result["verdict"] == "changed"
+    assert result["e"] == pytest.approx((1.9**10 + 0.1**10) / 4 + 0.5)
+    assert result["first"] == ["marker"] and result["verdict"] == "changed"
     swapped = [Pair(slot=x.slot, family=x.family, a=x.b, b=x.a) for x in p]
     assert decide(swapped, 1)["e"] == result["e"]
-    assert decide(swapped, 1)["signals"]["marker"]["up"] == 11
+    assert decide(swapped, 1)["signals"]["marker"]["up"] == 10
     with pytest.raises(ValueError):
         decide(path(11)[:24], 2)
 

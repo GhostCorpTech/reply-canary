@@ -3,7 +3,6 @@
 import numpy as np
 
 from reply_canary.detector import LIMIT, SIGNALS, Outcome, Pair, signs
-from reply_canary.lab.proxy import CASES
 from reply_canary.probes import FAMILIES, fingerprint, load_suite, schedule, score
 
 from . import stats
@@ -130,7 +129,7 @@ def summarize(per_panel: list[np.ndarray], seed: int) -> dict:
 def replay(panels, cutoff) -> dict:
     """Every scenario against every rule on the same paths."""
     results = {}
-    for arm, rate in [(a, r) for a in CASES for r in RATES]:
+    for arm, rate in [(a, r) for a in ARMS[2:] for r in RATES]:
         found = {}
         for panel_seed, slots in panels.items():
             x, valid = paths(slots, arm, rate, seed_for(panel_seed, arm, rate))

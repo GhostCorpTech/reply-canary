@@ -16,6 +16,7 @@ from reply_canary.detector import (
     MIN_PAIRS,
     SIGNALS,
     THRESHOLD,
+    WEIGHTS,
 )
 from reply_canary.probes import FAMILIES
 
@@ -23,6 +24,7 @@ LOOKS = LIMIT // BATCH
 CALLS = tuple(2 * BATCH * (i + 1) for i in range(LOOKS))
 MISSED, INCONCLUSIVE = 0, -1
 JOINT = SIGNALS.index("joint")
+SHARES = np.array([WEIGHTS[s] for s in SIGNALS]) / sum(WEIGHTS.values())
 
 
 def counts(x):
@@ -112,8 +114,8 @@ def rules(x, cutoff, rng):
     e = evidence(x)
     behavior = np.concatenate([np.ones_like(e[:, :, :1]), e[:, :, 1:]], axis=2)
     found = {
-        "all": e.mean(axis=2) >= THRESHOLD,
-        "behavior": behavior.mean(axis=2) >= THRESHOLD,
+        "all": e @ SHARES >= THRESHOLD,
+        "behavior": behavior @ SHARES >= THRESHOLD,
         "gap": joint_gap(x) > cutoff,
         "permutation": permutation(x, rng),
         "peeking": peeking(x),
