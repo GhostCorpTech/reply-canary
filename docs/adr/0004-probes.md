@@ -18,4 +18,4 @@ Four families, three tasks of each per batch: a system marker, words by initials
 
 ## Cost
 
-The words probe adds noise to the joint signal. On measured pass rates it lets a full model swap reach 80% detection one batch earlier and costs about two percentage points on a system prompt removed in 30% of requests.
+The control model fails some of the word probes, so they add noise to the joint signal. In return a swapped model becomes visible sooner. The marker signal, which carries most of the weight, is not affected.
