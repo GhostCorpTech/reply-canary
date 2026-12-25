@@ -105,16 +105,17 @@ class Store:
             token = ""
         with self.db() as c:
             c.execute("DELETE FROM throttle WHERE first_seen<=?", (now - 900,))
-            for k, limit in buckets:
-                trial = c.execute("SELECT failures FROM throttle WHERE bucket=?", (k,)).fetchone()
-                if trial and trial[0] >= limit:
-                    raise Refused("slow_down", 429)
+            # A valid key always wins. Otherwise anyone could lock every visitor out by guessing.
             row = c.execute(
                 "SELECT id FROM keys WHERE digest=? AND expires>? AND revoked=0",
                 (digest(token), now),
             ).fetchone()
             if row:
                 return row[0]
+            for k, limit in buckets:
+                trial = c.execute("SELECT failures FROM throttle WHERE bucket=?", (k,)).fetchone()
+                if trial and trial[0] >= limit:
+                    raise Refused("slow_down", 429)
             for k, _ in buckets:
                 c.execute(
                     "INSERT INTO throttle VALUES (?,?,1) ON CONFLICT(bucket) DO UPDATE SET failures=failures+1",

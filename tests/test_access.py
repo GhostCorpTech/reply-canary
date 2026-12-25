@@ -88,3 +88,14 @@ def test_throttle_persists(tmp_path):
             db.verify("random", "one")
     with pytest.raises(Refused, match="slow_down"):
         db.verify("random", "one")
+
+
+def test_wrong_guesses_never_lock_out_a_valid_key(tmp_path):
+    db = Store(tmp_path / "lab.db")
+    key = db.create()
+    for i in range(130):
+        with pytest.raises(Refused):
+            db.verify("guess", f"address-{i}")
+    with pytest.raises(Refused, match="slow_down"):
+        db.verify("guess", "fresh-address")
+    assert db.verify(key, "address-1")
