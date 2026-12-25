@@ -104,5 +104,5 @@ def test_document_blocks():
 def test_bands_do_not_claim_certainty_from_identical_panels():
     import numpy as np
 
-    low, high = replay.band(np.ones((8, 5)), 1)
+    low, high = replay.band(np.ones((8, 5)), 1, 1)
     assert low[-1] == pytest.approx(stats.exact_interval(8, 8)[0]) and high[-1] == 1

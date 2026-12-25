@@ -95,7 +95,7 @@ def fit(dev) -> float:
     )
 
 
-def band(per_panel: np.ndarray, seed: int):
+def band(per_panel: np.ndarray, copies: int, seed: int):
     """Simultaneous 95% band over the five looks. Panels, not masks, are the independent unit."""
     n = len(per_panel)
     center = per_panel.mean(axis=0)
@@ -103,8 +103,10 @@ def band(per_panel: np.ndarray, seed: int):
     draws = per_panel[rng.integers(0, n, (BOOTSTRAP, n))].mean(axis=1)
     radius = np.sort(np.abs(draws - center).max(axis=1))[int(0.95 * BOOTSTRAP) - 1]
     low, high = np.maximum(0, center - radius), np.minimum(1, center + radius)
-    # Identical panels carry no spread to resample. The exact bound for n panels still applies.
-    floor, ceiling = stats.exact_interval(n, n)[0], stats.exact_interval(0, n)[1]
+    # Identical panels carry no spread to resample, so use an exact bound instead: on panels when
+    # each gave one path, on masks when each gave many and none of them behaved differently.
+    trials = n if copies == 1 else copies
+    floor, ceiling = stats.exact_interval(trials, trials)[0], stats.exact_interval(0, trials)[1]
     low = np.where(center == 1, np.minimum(low, floor), low)
     high = np.where(center == 0, np.maximum(high, ceiling), high)
     return low, high
@@ -114,7 +116,7 @@ def summarize(per_panel: list[np.ndarray], seed: int) -> dict:
     """Detection share by calls sent, averaged over masks within a panel, then over panels."""
     shares = np.array([np.array(stats.curve(s)) / len(s) for s in per_panel])
     mean = shares.mean(axis=0)
-    low, high = band(shares, seed)
+    low, high = band(shares, len(per_panel[0]), seed)
     return {
         "detected_by": [round(float(v), 4) for v in mean],
         "band": [[round(float(a), 4), round(float(b), 4)] for a, b in zip(low, high, strict=True)],
